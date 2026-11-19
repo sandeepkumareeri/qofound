@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createServerClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
 export async function ensureProfile({
@@ -30,7 +31,7 @@ export async function ensureProfile({
 }
 
 export async function getProfile(userId: string) {
-  const supabase = await createServerClientFromImport();
+  const supabase = await createServerClient();
   const { data, error } = await supabase
     .from("profiles")
     .select("*")
@@ -38,9 +39,4 @@ export async function getProfile(userId: string) {
     .single();
   if (error) return { profile: null, error };
   return { profile: data, error: null };
-}
-
-import { createServerClient } from "@/lib/supabase/server";
-function createServerClientFromImport() {
-  return createServerClient();
 }

@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import Link from "next/link";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Form,
   FormControl,
@@ -39,6 +40,13 @@ import {
 import { addMilestone, deleteMilestone, updateMilestone, listMilestones } from "@/lib/actions/milestones";
 import { addEvidence, updateEvidenceLabel, listEvidence } from "@/lib/actions/evidence";
 import { addCompanyUpdate, listUpdates } from "@/lib/actions/updates";
+import {
+  addCompanyMember,
+  findProfileByEmail,
+  listCompanyMembers,
+  removeCompanyMember,
+  updateCompanyMemberRole,
+} from "@/lib/actions/members";
 
 function cn(...classes: (string | undefined | null | false)[]) {
   return classes.filter(Boolean).join(" ");
@@ -96,6 +104,7 @@ export default function EditCompanyPage({
           <TabsTrigger value="details">Company details</TabsTrigger>
           <TabsTrigger value="milestones">Milestones</TabsTrigger>
           <TabsTrigger value="evidence">Evidence</TabsTrigger>
+          <TabsTrigger value="team">Team</TabsTrigger>
           <TabsTrigger value="updates">Company updates</TabsTrigger>
         </TabsList>
 
@@ -110,6 +119,9 @@ export default function EditCompanyPage({
         </TabsContent>
         <TabsContent value="updates" className="w-full">
           <UpdatesSection companyId={company.id} />
+        </TabsContent>
+        <TabsContent value="team" className="w-full">
+          <TeamSection companyId={company.id} company={company} />
         </TabsContent>
       </Tabs>
     </div>
@@ -645,6 +657,182 @@ function UpdatesSection({ companyId }: { companyId: string }) {
             <CardContent className="pb-2">
               <p className="text-brand-muted-text text-sm leading-relaxed">{u.body}</p>
             </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TeamSection({
+  companyId,
+  company,
+}: {
+  companyId: string;
+  company: any;
+}) {
+  const [members, setMembers] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [addingEmail, setAddingEmail] = useState("");
+  const [addingRole, setAddingRole] = useState("member");
+  const [addPending, setAddPending] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const result = await listCompanyMembers(companyId);
+      if (!result.error) setMembers(result.members);
+      setLoading(false);
+    })();
+  }, [companyId]);
+
+  const onAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddError(null);
+    setAddPending(true);
+
+    const profileResult = await findProfileByEmail(addingEmail);
+    if (profileResult.error || !profileResult.profile) {
+      setAddError("No account found with that email address.");
+      setAddPending(false);
+      return;
+    }
+
+    const profile = profileResult.profile;
+    const alreadyMember = members.some((m) => m.profile?.id === profile.id);
+    if (alreadyMember) {
+      setAddError("This person is already a team member.");
+      setAddPending(false);
+      return;
+    }
+
+    const result = await addCompanyMember(companyId, {
+      profile_id: profile.id,
+      role: addingRole,
+    });
+    setAddPending(false);
+    if (result.error) {
+      setAddError(result.error instanceof Error ? result.error.message : "Failed to add member");
+      return;
+    }
+    setMembers((prev) => [...prev, result.member as any]);
+    setAddingEmail("");
+    setAddingRole("member");
+  };
+
+  const onRemove = async (memberId: string) => {
+    const result = await removeCompanyMember(companyId, memberId);
+    if (result.error) {
+      toast.error("Failed to remove member");
+      return;
+    }
+    setMembers((prev) => prev.filter((m) => m.id !== memberId));
+    toast.success("Member removed");
+  };
+
+  const onRoleChange = async (member: any, role: string) => {
+    const result = await updateCompanyMemberRole(companyId, member.id, role);
+    if (result.error) {
+      toast.error("Failed to update role");
+      return;
+    }
+    setMembers((prev) =>
+      prev.map((m) => (m.id === member.id ? { ...m, role } : m))
+    );
+    toast.success("Role updated");
+  };
+
+  if (loading) return <div className="h-32 flex items-center justify-center">Loading…</div>;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <h2 className="text-xl font-bold text-brand-dark-text">Team</h2>
+        <p className="text-brand-muted-text text-sm">
+          Add people who help build this company. They&rsquo;ll appear on the
+          public passport.
+        </p>
+      </div>
+
+      <form onSubmit={onAdd} className="space-y-4">
+        <div className="grid sm:grid-cols-3 gap-4">
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium text-brand-dark-text">Email</label>
+            <input
+              name="email"
+              value={addingEmail}
+              onChange={(e) => setAddingEmail(e.target.value)}
+              placeholder=" teammate@example.com"
+              className="border border-input bg-background rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-forest"
+              required
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium text-brand-dark-text">Role</label>
+            <select
+              value={addingRole}
+              onChange={(e) => setAddingRole(e.target.value)}
+              className="border border-input bg-background rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-forest"
+            >
+              <option value="member">Member</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div className="flex items-end">
+            <Button type="submit" disabled={addPending}>
+              {addPending ? "Adding…" : "Add member"}
+            </Button>
+          </div>
+        </div>
+        {addError && (
+          <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive text-sm">
+            {addError}
+          </div>
+        )}
+      </form>
+
+      <div className="space-y-3">
+        {members.length === 0 && (
+          <p className="text-brand-muted-text text-sm">
+            No team members yet. Add your first teammate above.
+          </p>
+        )}
+        {members.map((m) => (
+          <Card key={m.id} className="border-border p-4">
+            <CardHeader className="flex flex-row items-center justify-between py-2">
+              <div className="flex items-center gap-3">
+                <Avatar className="h-8 w-8 border border-background">
+                  <AvatarFallback>{(m.profile?.full_name ?? m.profile?.email ?? "?")[0]}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <CardTitle className="text-brand-dark-text text-sm">
+                    {m.profile?.full_name ?? m.profile?.email ?? "Unknown"}
+                  </CardTitle>
+                  <CardDescription className="text-[11px] text-brand-muted-text">
+                    {m.profile?.email ?? ""}
+                  </CardDescription>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={m.role}
+                  onChange={(e) => onRoleChange(m, e.target.value)}
+                  className="border border-input bg-background rounded px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-brand-forest"
+                >
+                  <option value="member">Member</option>
+                  <option value="admin">Admin</option>
+                </select>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onRemove(m.id)}
+                  className="text-destructive"
+                  disabled={m.profile?.id === company.founder_id}
+                >
+                  Remove
+                </Button>
+              </div>
+            </CardHeader>
           </Card>
         ))}
       </div>

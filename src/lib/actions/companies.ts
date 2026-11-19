@@ -184,13 +184,13 @@ export async function updateCompany(
     return { error: new Error("Company not found or you are not the founder") };
   }
 
-  const parsed = companyFormSchema.safeParse(values);
+  const parsed = companyFormSchema.partial().safeParse(values);
   if (!parsed.success) {
     return { error: parsed.error.flatten() };
   }
 
   const data = parsed.data;
-  const foundedYear = data.founded_year
+  const foundedYear = data.founded_year != null && data.founded_year !== ""
     ? Number(data.founded_year)
     : company.founded_year;
 
