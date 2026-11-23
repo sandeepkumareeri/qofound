@@ -38,7 +38,7 @@ import {
   type CompanyRow,
 } from "@/lib/actions/companies";
 import { addMilestone, deleteMilestone, updateMilestone, listMilestones } from "@/lib/actions/milestones";
-import { addEvidence, updateEvidenceLabel, listEvidence } from "@/lib/actions/evidence";
+import { addEvidence, listEvidence } from "@/lib/actions/evidence";
 import { addCompanyUpdate, listUpdates } from "@/lib/actions/updates";
 import {
   addCompanyMember,
@@ -436,24 +436,14 @@ function EvidenceSection({ companyId }: { companyId: string }) {
     (e.currentTarget as HTMLFormElement).reset();
   };
 
-  const onLabelChange = async (e: any, label: any) => {
-    const result = await updateEvidenceLabel(e.id, companyId, label, null);
-    if (result.error) {
-      toast.error("Failed to update label");
-      return;
-    }
-    toast.success("Label updated");
-    setEvidence((prev) => prev.map((x) => (x.id === e.id ? { ...x, label } : x)));
-  };
-
   if (loading) return <div className="h-32 flex items-center justify-center">Loading…</div>;
 
   return (
     <div className="space-y-6">
       <h2 className="text-xl font-bold text-brand-dark-text">Evidence &amp; supporting documents</h2>
       <p className="text-brand-muted-text text-sm">
-        Upload documents that back up your claims. Labels: founder submitted ·
-        reviewed · independently verified. Qofound never auto-verifies uploads.
+        Upload documents that back up your claims. New uploads are labelled
+        founder submitted. Only Qofound reviewers can mark evidence reviewed or independently verified.
       </p>
 
       <form
@@ -555,20 +545,6 @@ function EvidenceSection({ companyId }: { companyId: string }) {
                 ) : (
                   <span className="text-xs text-brand-muted-text">No file</span>
                 )}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={(ev) => {
-                    ev.preventDefault();
-                    const label = window.prompt(
-                      "Label (founder_submitted / reviewed / independently_verified)",
-                      e.label
-                    );
-                    if (label) onLabelChange(ev, label);
-                  }}
-                >
-                  Change label
-                </Button>
               </CardFooter>
             </Card>
           ))}

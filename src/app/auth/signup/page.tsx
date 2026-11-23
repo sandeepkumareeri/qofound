@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
-import { ensureProfile } from "@/lib/actions/profiles";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +27,10 @@ export default function SignupPage() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName, role } },
+      options: {
+        data: { full_name: fullName, role },
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
     });
     setLoading(false);
     if (error) {
@@ -40,15 +42,11 @@ export default function SignupPage() {
       return;
     }
 
-    // Create the public profile row (server action, service role).
-    const { error: profileError } = await ensureProfile({
-      id: data.user.id,
-      email: data.user.email ?? null,
-      full_name: fullName || null,
-      role,
-    });
-    if (profileError) {
-      toast.error(profileError.message);
+    // The profile row is created by a database trigger on auth.users.
+    if (!data.session) {
+      // Email confirmation is enabled: no session until the link is clicked.
+      toast.success("Check your email to confirm your account, then sign in.");
+      router.push("/auth/login");
       return;
     }
 

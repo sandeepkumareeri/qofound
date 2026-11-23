@@ -21,11 +21,59 @@ create policy "Profiles are viewable by everyone"
 
 create policy "Users can update their own profile"
   on public.profiles for update
-  using (auth.uid() = id);
-
-create policy "Users can insert their own profile on sign-up"
-  on public.profiles for insert
+  using (auth.uid() = id)
   with check (auth.uid() = id);
+
+-- No client-side INSERT policy: profiles are created by the
+-- on_auth_user_created trigger below (security definer), so a user can
+-- never choose their own role (e.g. admin) at sign-up.
+
+-- Role changes are restricted: only admins (or trusted contexts with no
+-- end-user session, such as the SQL editor / service role) may change `role`.
+create or replace function public.protect_profile_role()
+returns trigger as $$
+begin
+  if new.role is distinct from old.role
+     and auth.uid() is not null
+     and not exists (
+       select 1 from public.profiles
+       where id = auth.uid() and role = 'admin'
+     ) then
+    raise exception 'Only admins can change a profile role';
+  end if;
+  return new;
+end;
+$$ language plpgsql security definer set search_path = public;
+
+create trigger protect_profile_role_trigger
+before update on public.profiles
+for each row
+execute procedure public.protect_profile_role();
+
+-- Create the profile automatically on sign-up. Only 'founder' and
+-- 'believer' can be requested; everything else falls back to 'believer'.
+create or replace function public.handle_new_user()
+returns trigger as $$
+declare
+  requested_role text := new.raw_user_meta_data ->> 'role';
+begin
+  insert into public.profiles (id, email, full_name, role)
+  values (
+    new.id,
+    new.email,
+    new.raw_user_meta_data ->> 'full_name',
+    case when requested_role in ('founder', 'believer')
+         then requested_role else 'believer' end
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$ language plpgsql security definer set search_path = public;
+
+create trigger on_auth_user_created
+after insert on auth.users
+for each row
+execute procedure public.handle_new_user();
 
 -- ------------------------------------------------------------------
 -- 2. Companies (Company Passport core)
@@ -71,7 +119,7 @@ create policy "Published companies are public"
 -- Founders can insert companies they will own.
 create policy "Founders can create companies"
   on public.companies for insert
-  with check (auth.uid() = founder_id or founder_id is null);
+  with check (auth.uid() = founder_id);
 
 -- Founders can view their own companies (including unpublished drafts).
 create policy "Founders can view their own companies"
@@ -321,17 +369,39 @@ insert into storage.buckets (id, name, public)
 values ('evidence', 'evidence', false)
 on conflict (id) do nothing;
 
-create policy "Evidence files are private to the company founder"
-  on storage.objects for select
-  using (bucket_id = 'evidence');
+-- Intentionally NO policies on storage.objects for this bucket: with RLS on
+-- and no policy, anon/authenticated clients cannot read, upload or delete.
+-- All access goes through server actions using the service-role key, after
+-- an ownership check (see src/lib/actions/evidence.ts).
 
-create policy "Founders can upload evidence to their company folder"
-  on storage.objects for insert
-  with check (bucket_id = 'evidence');
+-- Evidence labels: only admins may set 'reviewed' or 'independently_verified'.
+-- Founders manage evidence via RLS, so this must be enforced in the database.
+create or replace function public.protect_evidence_label()
+returns trigger as $$
+begin
+  if auth.uid() is not null
+     and not exists (
+       select 1 from public.profiles
+       where id = auth.uid() and role = 'admin'
+     ) then
+    if tg_op = 'INSERT' then
+      new.label := 'founder_submitted';
+      new.verified_by := null;
+      new.verified_at := null;
+    elsif new.label is distinct from old.label
+       or new.verified_by is distinct from old.verified_by
+       or new.verified_at is distinct from old.verified_at then
+      raise exception 'Only admins can change an evidence label';
+    end if;
+  end if;
+  return new;
+end;
+$$ language plpgsql security definer set search_path = public;
 
-create policy "Founders can delete their own evidence files"
-  on storage.objects for delete
-  using (bucket_id = 'evidence');
+create trigger protect_evidence_label_trigger
+before insert or update on public.evidence
+for each row
+execute procedure public.protect_evidence_label();
 
 -- ------------------------------------------------------------------
 -- 10. Updated-at trigger for companies

@@ -70,7 +70,7 @@ export async function addEvidence(
       description: values.description || null,
       file_url: fileUrl,
       file_type: fileType,
-      label: values.label,
+      label: "founder_submitted", // reviewed/verified are admin-only
       uploaded_by: user.id,
     })
     .select()
@@ -137,16 +137,21 @@ export async function updateEvidenceLabel(
 
   const supabase = await createServerClient();
 
-  const { data: company } = await supabase
-    .from("companies")
-    .select("founder_id")
-    .eq("id", companyId)
+  // Only admins may apply "reviewed" / "independently_verified". Founders can
+  // never grade their own evidence (also enforced by a DB trigger).
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
     .single();
-  if (!company || company.founder_id !== user.id) {
-    return { error: new Error("Not authorised") };
+  if (profile?.role !== "admin") {
+    return { error: new Error("Only an admin can change evidence labels") };
   }
+  verifierId = user.id;
 
-  const { data, error: updateError } = await supabase
+  // Admins are not covered by the founder RLS policy, so write with the
+  // service-role client (authorisation was checked above).
+  const { data, error: updateError } = await createAdminClient()
     .from("evidence")
     .update({
       label,
