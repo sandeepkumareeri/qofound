@@ -38,3 +38,8 @@ turbo.log
 
 # OS
 Thumbs.db
+
+# Cloudflare / OpenNext
+.open-next
+.wrangler
+.dev.vars
