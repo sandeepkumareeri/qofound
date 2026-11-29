@@ -24,7 +24,7 @@ const serif = Instrument_Serif({
 });
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://qofound.sandeepkumar-eeri98.workers.dev";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://qofound.teacherdox.com";
 
 const TITLE = "Qofound — Where great companies find their first believers";
 const DESCRIPTION =
