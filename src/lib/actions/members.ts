@@ -1,6 +1,7 @@
 "use server";
 
 import { createServerClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "./companies";
 
@@ -13,7 +14,7 @@ export async function listCompanyMembers(companyId: string) {
   const supabase = await createServerClient();
   const { data, error: listError } = await supabase
     .from("company_members")
-    .select("*, profile:profiles(*)")
+    .select("*, profile:profiles(id, full_name)")
     .eq("company_id", companyId)
     .order("created_at", { ascending: true });
 
@@ -179,13 +180,17 @@ export async function findProfileByEmail(email: string) {
     return { profile: null, error };
   }
 
-  const supabase = await createServerClient();
-  const { data, error: listError } = await supabase
+  // Emails are not readable by other users (column-level grants), so the
+  // lookup runs server-side with the service-role client after the auth check
+  // above, and only returns non-sensitive fields.
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return { profile: null, error: null };
+  const { data, error: listError } = await createAdminClient()
     .from("profiles")
-    .select("id, full_name, email, role")
-    .eq("email", email)
-    .single();
+    .select("id, full_name, role")
+    .ilike("email", normalized)
+    .maybeSingle();
 
-  if (listError) return { profile: null, error: null };
-  return { profile: data, error: null };
+  if (listError || !data) return { profile: null, error: null };
+  return { profile: { ...data, email: normalized }, error: null };
 }

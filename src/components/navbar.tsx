@@ -3,159 +3,165 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, X, ArrowRight, LogOut, Users, LogIn } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-  SheetClose,
-} from "@/components/ui/sheet";
 
 const NAV_LINKS = [
-  { href: "/", label: "Home" },
   { href: "/companies", label: "Companies" },
-  { href: "/believer", label: "Believers" },
+  { href: "/#founders", label: "For founders" },
+  { href: "/#believers", label: "For believers" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
-  const [user, setUser] = useState<{ email: string | null } | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const pathname = usePathname();
   const router = useRouter();
-  const supabase = createBrowserSupabaseClient();
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user ? { email: data.user.email ?? null } : null);
-      setLoading(false);
+    const supabase = createBrowserSupabaseClient();
+    supabase.auth.getUser().then(({ data }) => setSignedIn(Boolean(data.user)));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSignedIn(Boolean(session?.user));
     });
+    return () => data.subscription.unsubscribe();
   }, []);
 
-  const signOut = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
+  // Close the mobile menu whenever the route changes.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setOpen(false);
+  }, [pathname]);
+
+  const signOut = async () => {
+    await createBrowserSupabaseClient().auth.signOut();
+    setSignedIn(false);
     router.push("/");
+    router.refresh();
   };
 
   return (
-    <div className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur">
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger>
-          <Button
-            variant="outline"
-            size="sm"
-            className="md:hidden h-auto px-3 py-2 text-brand-dark-text"
-            aria-label="Open menu"
-          >
-            <Menu className="h-5 w-5" />
-          </Button>
-        </SheetTrigger>
-        <SheetContent side="left" className="md:hidden border-brand-forest/20 bg-brand-warm-white">
-          <SheetClose className="mb-4">
-            <Button variant="ghost" className="w-auto h-8 p-2 text-brand-muted-text">
-              <X className="h-5 w-5" />
-            </Button>
-          </SheetClose>
-          <nav className="grid gap-1 px-6 space-y-1">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "block rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  pathname === link.href
-                    ? "bg-brand-pale-green text-brand-forest"
-                    : "text-brand-muted-text hover:bg-brand-pale-green hover:text-brand-forest",
-                )}
-                onClick={() => setOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-        </SheetContent>
-      </Sheet>
+    <header className="sticky top-0 z-50">
+      <div className="bg-brand-forest text-paper">
+        <Link
+          href="/auth/signup"
+          className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-2 text-center text-[13px]"
+        >
+          <span className="inline-flex h-1.5 w-1.5 rounded-full bg-brand-gold" aria-hidden="true" />
+          <span>
+            <strong className="font-medium">Cohort 01 is open.</strong>{" "}
+            <span className="text-paper/75">Founders and early believers can join today.</span>
+          </span>
+          <ArrowRight className="h-3.5 w-3.5 text-paper/75" />
+        </Link>
+      </div>
 
-      <nav className="hidden md:flex items-center justify-between px-6 py-4 border-b border-border bg-background">
-        <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded bg-brand-forest flex items-center justify-center text-brand-warm-white font-bold text-sm">
-              Q
-            </div>
-            <span className="font-bold text-xl text-brand-dark-text tracking-tight">Qofound</span>
-          </Link>
-          <div className="hidden md:flex items-center gap-6 text-sm font-medium text-brand-muted-text">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "px-3 py-2 transition-colors rounded-md",
-                  pathname === link.href
-                    ? "text-brand-forest bg-brand-pale-green"
-                    : "hover:text-brand-forest hover:bg-brand-pale-green/50",
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
+      <div className="border-b border-line bg-paper/85 backdrop-blur-md">
+        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
+          <div className="flex items-center gap-10">
+            <Logo />
+            <ul className="hidden items-center gap-1 md:flex">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className={cn(
+                      "rounded-full px-3.5 py-2 text-sm text-ink-soft transition hover:bg-paper-2 hover:text-ink",
+                      pathname === link.href && "text-ink"
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
 
-        <div className="flex items-center gap-4">
-          <DropdownMenu>
-            <DropdownMenuTrigger>
-              <Button variant="outline" size="sm" className="text-brand-dark-text hidden sm:block">
-                <Users className="mr-2 h-4 w-4" /> Community
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem className="text-brand-muted-text">GitHub organisation</DropdownMenuItem>
-              <DropdownMenuItem className="text-brand-muted-text">Discussions</DropdownMenuItem>
-              <DropdownMenuItem className="text-brand-muted-text">Contributing</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {loading ? null : user ? (
-            <>
-              <Link href="/companies" className="text-sm font-medium text-brand-muted-text hover:text-brand-forest">
-                Explore <ArrowRight className="ml-1 h-4 w-4" />
-              </Link>
-              <Button
-                size="sm"
-                onClick={signOut}
-                className="text-brand-muted-text hidden sm:block"
-              >
-                <LogOut className="mr-2 h-4 w-4" />
-                Sign out
-              </Button>
-            </>
-          ) : (
-            <>
-              <Link href="/companies" className="text-sm font-medium text-brand-muted-text hover:text-brand-forest">
-                Explore <ArrowRight className="ml-1 h-4 w-4" />
-              </Link>
-              <Link href="/auth/login">
-                <Button size="sm" className="text-brand-dark-text hidden sm:block">
-                  <LogIn className="mr-2 h-4 w-4" />
+          <div className="hidden items-center gap-2 md:flex">
+            {signedIn ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="rounded-full px-3.5 py-2 text-sm text-ink-soft transition hover:bg-paper-2 hover:text-ink"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="rounded-full px-3.5 py-2 text-sm text-ink-soft transition hover:bg-paper-2 hover:text-ink"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/auth/login"
+                  className="rounded-full px-3.5 py-2 text-sm text-ink-soft transition hover:bg-paper-2 hover:text-ink"
+                >
                   Sign in
-                </Button>
-              </Link>
-            </>
-          )}
-        </div>
-      </nav>
-    </div>
+                </Link>
+                <Link href="/auth/signup" className="btn-primary !px-5 !py-2 !text-sm">
+                  Join Qofound
+                </Link>
+              </>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink md:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </nav>
+
+        {open && (
+          <div className="border-t border-line bg-paper md:hidden">
+            <ul className="mx-auto flex max-w-7xl flex-col px-5 py-3">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className="block rounded-lg px-2 py-3 text-base text-ink"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+              <li className="mt-2 flex flex-col gap-2 border-t border-line pt-4 pb-2">
+                {signedIn ? (
+                  <>
+                    <Link href="/dashboard" className="btn-secondary">
+                      Dashboard
+                    </Link>
+                    <button type="button" onClick={signOut} className="btn-secondary">
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link href="/auth/signup" className="btn-primary">
+                      Join Qofound
+                    </Link>
+                    <Link href="/auth/login" className="btn-secondary">
+                      Sign in
+                    </Link>
+                  </>
+                )}
+              </li>
+            </ul>
+          </div>
+        )}
+      </div>
+    </header>
   );
 }

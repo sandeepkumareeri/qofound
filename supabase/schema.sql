@@ -19,6 +19,11 @@ create policy "Profiles are viewable by everyone"
   on public.profiles for select
   using (true);
 
+-- Emails are private: other users (and anonymous visitors) can only read
+-- non-sensitive columns. The service role (server-side) can still read email.
+revoke select on public.profiles from anon, authenticated;
+grant select (id, full_name, role, created_at) on public.profiles to anon, authenticated;
+
 create policy "Users can update their own profile"
   on public.profiles for update
   using (auth.uid() = id)

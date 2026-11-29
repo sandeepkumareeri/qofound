@@ -82,10 +82,12 @@ export default function CreateCompanyPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-brand-dark-text">Create Company Passport</h1>
-        <p className="text-brand-muted-text">
-          Start your Company Passport. You can edit and publish it later.
+      <div className="pb-4">
+        <p className="eyebrow text-brand-secondary">Cohort 01 · New passport</p>
+        <h1 className="display mt-3 text-5xl text-ink">Create your Company Passport.</h1>
+        <p className="mt-3 text-ink-soft">
+          Start with the basics — you can add milestones and evidence next. It stays private until
+          you publish.
         </p>
       </div>
 

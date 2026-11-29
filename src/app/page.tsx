@@ -1,279 +1,617 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles, Users, ShieldCheck, GraduationCap, Briefcase, Code2, GitBranch, Rocket } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BadgeCheck,
+  BookOpenText,
+  Compass,
+  FileCheck2,
+  GitBranch,
+  Eye,
+  Scale,
+  Sprout,
+  Users,
+} from "lucide-react";
+import { listPublishedCompanies } from "@/lib/actions/companies";
+import { LogoMark } from "@/components/logo";
 
-export default function Home() {
+type FeaturedCompany = {
+  id: string;
+  slug: string;
+  name: string;
+  one_line: string | null;
+  industry: string | null;
+  country: string | null;
+  stage: string | null;
+  product_status: string | null;
+  is_pilot: boolean | null;
+  latestMilestone?: { title?: string } | null;
+};
+
+async function getFeatured(): Promise<FeaturedCompany[]> {
+  try {
+    const { companies } = await listPublishedCompanies();
+    return (companies as FeaturedCompany[]).slice(0, 3);
+  } catch {
+    return [];
+  }
+}
+
+export default async function Home() {
+  const featured = await getFeatured();
+  const spotlight = featured[0] ?? null;
+
   return (
-    <div className="flex flex-col flex-1">
-      <section className="bg-brand-forest text-brand-warm-white py-20 md:py-32 px-6 border-b border-brand-secondary/40">
-        <div className="mx-auto max-w-5xl">
-          <div className="flex items-center gap-2 text-sm font-medium text-brand-gold mb-6 tracking-wide uppercase">
-            <Sparkles className="h-4 w-4" /> Belief Capital
-          </div>
-          <h1 className="text-4xl md:text-6xl font-bold leading-[1.15] tracking-tight text-brand-warm-white mb-6">
-            Every company has a beginning. Every believer deserves an{" "}
-            <span className="text-brand-gold"> opportunity.</span>
-          </h1>
-          <p className="text-lg md:text-xl leading-relaxed text-brand-pale-green/90 mb-10 max-w-2xl">
-            Qofound is building open infrastructure for discovering, documenting
-            and understanding companies seeking their first external capital.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4">
-            <Link
-              href="/companies"
-              className="flex items-center justify-center gap-2 rounded-full bg-brand-warm-white text-brand-dark-text font-semibold px-8 py-3.5 text-base transition hover:bg-white"
-            >
-              Explore companies <ArrowRight className="h-5 w-5" />
-            </Link>
-            <Link
-              href="/dashboard/create"
-              className="flex items-center justify-center gap-2 rounded-full border border-brand-warm-white/50 bg-transparent text-brand-warm-white font-semibold px-8 py-3.5 text-base transition hover:bg-brand-warm-white/10"
-            >
-              Create Company Passport
-            </Link>
-          </div>
-          <p className="mt-8 text-xs text-brand-pale-green/70 max-w-md leading-relaxed">
-            Early, non-transactional product: Qofound does not collect
-            investment money, issue shares or execute securities transactions.
-          </p>
-        </div>
-      </section>
-
-      <section className="py-20 px-6 border-b border-border">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="text-2xl font-bold text-brand-dark-text mb-10">The problem</h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            <Card className="p-6 border-border hover:border-brand-forest/50 transition">
-              <CardHeader>
-                <CardTitle className="text-brand-dark-text">Hard to discover</CardTitle>
-                <CardDescription>
-                  Millions of companies have never taken external equity. Finding
-                  them at the earliest stage is difficult.
-                </CardDescription>
-              </CardHeader>
-            </Card>
-            <Card className="p-6 border-border hover:border-brand-forest/50 transition">
-              <CardHeader>
-                <CardTitle className="text-brand-dark-text">No structured record</CardTitle>
-                <CardDescription>
-                              Progress, evidence and claims live in scattered documents and
-              inbox threads.
-                </CardDescription>
-              </CardHeader>
-            </Card>
-            <Card className="p-6 border-border hover:border-brand-forest/50 transition">
-              <CardTitle className="text-brand-dark-text">No open infrastructure</CardTitle>
-              <CardDescription>
-                There is no community-owned place to document and follow
-                "virgin companies" before their first round.
-              </CardDescription>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-20 px-6 bg-brand-pale-green">
-        <div className="mx-auto max-w-5xl">
-          <div className="flex flex-col md:flex-row md:items-center gap-12">
-            <div className="md:w-1/2">
-              <h2 className="text-2xl font-bold text-brand-dark-text mb-6">What Qofound is building</h2>
-              <ul className="space-y-4 text-brand-muted-text leading-relaxed">
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="h-5 w-5 mt-0.5 text-brand-forest shrink-0" />
-                  Structured, evidence-backed company profiles — Company Passports.
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="h-5 w-5 mt-0.5 text-brand-forest shrink-0" />
-                  Public discovery of companies seeking their first external capital.
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="h-5 w-5 mt-0.5 text-brand-forest shrink-0" />
-                  Transparent funding-history declarations and milestone tracking.
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="h-5 w-5 mt-0.5 text-brand-forest shrink-0" />
-                  Open-source infrastructure any developer can improve.
-                </li>
-              </ul>
-            </div>
-            <div className="md:w-1/2">
-              <div className="rounded-lg border border-border bg-brand-warm-white p-8 text-brand-dark-text">
-                <p className="text-sm font-medium text-brand-muted-text uppercase tracking-wider mb-4">Core terms</p>
-                <dl className="space-y-3 text-sm">
-                  <div className="flex justify-between border-b border-brand-secondary/40 pb-2">
-                    <dt className="font-medium">Virgin Companies</dt>
-                    <dd>Companies that have never received external equity investment.</dd>
-                  </div>
-                  <div className="flex justify-between border-b border-brand-secondary/40 pb-2">
-                    <dt className="font-medium">Virgin Investors</dt>
-                    <dd>People exploring their first private-company investment.</dd>
-                  </div>
-                  <div className="flex justify-between border-b border-brand-secondary/40 pb-2">
-                    <dt className="font-medium">First Believers</dt>
-                    <dd>The first external equity investors and shareholders.</dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-20 px-6 border-b border-border">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="text-2xl font-bold text-brand-dark-text mb-10">The Company Passport</h2>
-          <p className="text-brand-muted-text mb-10 max-w-2xl">
-            A continuously updated, evidence-backed identity for an early-stage
-            company — who is building, what problem it solves, what progress it
-            has made, and what evidence supports its claims.
-          </p>
-          <div className="grid md:grid-cols-3 gap-6">
-            <FeatureCard
-              icon={<GraduationCap className="h-6 w-6" />}
-              title="Company identity"
-              description="Name, industry, location, stage, founders and team."
-            />
-            <FeatureCard
-              icon={<Briefcase className="h-6 w-6" />}
-              title="Problem, solution, product"
-              description="What is being built and for whom."
-            />
-            <FeatureCard
-              icon={<ShieldCheck className="h-6 w-6" />}
-              title="Evidence with labels"
-              description="Founder submitted · Reviewed · Independently verified."
-            />
-            <FeatureCard
-              icon={<CalendarIcon className="h-6 w-6" />}
-              title="Progress & roadmap"
-              description="Milestones, updates and future plans."
-            />
-            <FeatureCard
-              icon={<Users className="h-6 w-6" />}
-              title="Funding declaration"
-              description="External equity investment history, transparently declared."
-            />
-            <FeatureCard
-              icon={<Code2 className="h-6 w-6" />}
-              title="Reusable infrastructure"
-              description="Open data model for any company, anywhere."
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="py-20 px-6 bg-brand-forest text-brand-warm-white">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl font-bold mb-6">Belief Capital</h2>
-          <p className="text-brand-pale-green/90 leading-relaxed mb-10 max-w-lg mx-auto text-lg">
-            "The people who believe in a company at the beginning should have an
-            opportunity to own a part of what they help make possible."
-          </p>
-          <p className="text-brand-pale-green/70 text-sm">
-            Qofound explores a different approach to early-company discovery and
-            access — it is not designed to attack venture capital.
-          </p>
-        </div>
-      </section>
-
-      <section className="py-20 px-6 border-b border-border">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="text-2xl font-bold text-brand-dark-text mb-6">Open-source community</h2>
-          <p className="text-brand-muted-text mb-10 max-w-2xl">
-            Qofound is open source (Apache-2.0). The Company Passport is the
-            foundational data layer, and the platform is built so developers
-            around the world can inspect, challenge, improve and contribute.
-          </p>
-          <div className="grid md:grid-cols-4 gap-6">
-            <ContribCard
-              icon={<Rocket className="h-6 w-6" />}
-              title="Improve Company Passport UI"
-              label="good first issue · frontend"
-            />
-            <ContribCard
-              icon={<Code2 className="h-6 w-6" />}
-              title="Build company profile API"
-              label="backend · good first issue"
-            />
-            <ContribCard
-              icon={<ShieldCheck className="h-6 w-6" />}
-              title="Evidence upload system"
-              label="frontend · security"
-            />
-            <ContribCard
-              icon={<GitBranch className="h-6 w-6" />}
-              title="Discovery filters & docs"
-              label="frontend · documentation"
-            />
-          </div>
-        </div>
-      </section>
+    <div className="flex flex-col">
+      <Hero spotlight={spotlight} />
+      <Marquee />
+      <HowItWorks />
+      <Audiences />
+      <Directory featured={featured} />
+      <Principles />
+      <Manifesto />
+      <Faq />
+      <FinalCta />
     </div>
   );
 }
 
-function FeatureCard({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
+/* ------------------------------------------------------------------ */
+/* Hero                                                               */
+/* ------------------------------------------------------------------ */
+
+function Hero({ spotlight }: { spotlight: FeaturedCompany | null }) {
   return (
-    <Card className="p-6 border-border hover:border-brand-forest/50 transition">
-      <CardHeader className="flex flex-row items-center gap-3">
-        <div className="h-9 w-9 rounded bg-brand-pale-green flex items-center justify-center text-brand-forest">
-          {icon}
+    <section className="relative overflow-hidden border-b border-line">
+      <div className="paper-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-14 px-5 pt-16 pb-20 md:px-8 md:pt-24 md:pb-28 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+        <div className="animate-fade-up">
+          <p className="eyebrow inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-white/70 px-3 py-1.5 text-[10px] text-brand-secondary sm:text-xs">
+            <Sprout className="h-3.5 w-3.5 shrink-0" /> Belief Capital · Cohort 01
+          </p>
+          <h1 className="display mt-7 text-[2.9rem] text-ink sm:text-7xl lg:text-[5.5rem]">
+            Where great companies find their{" "}
+            <em className="text-brand-forest">first believers.</em>
+          </h1>
+          <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-soft md:text-xl">
+            Qofound is an open program for founders who haven&rsquo;t raised yet. Build an
+            evidence-backed Company Passport, show your progress in public, and get discovered by
+            the people who believe in you before anyone else does.
+          </p>
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <Link href="/auth/signup?role=founder" className="btn-primary">
+              Apply as a founder <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href="/auth/signup?role=believer" className="btn-secondary">
+              Join as an early believer
+            </Link>
+          </div>
+          <p className="mt-6 text-sm text-brand-muted-text">
+            Free to join · Open source · No investment transactions
+          </p>
         </div>
-        <CardTitle className="text-brand-dark-text">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <CardDescription className="text-brand-muted-text text-sm leading-relaxed">
-          {description}
-        </CardDescription>
-      </CardContent>
-    </Card>
-  );
-}
 
-function ContribCard({ icon, title, label }: { icon: React.ReactNode; title: string; label: string }) {
-  return (
-    <Card className="p-5 border-border">
-      <div className="h-9 w-9 rounded bg-brand-pale-green flex items-center justify-center text-brand-forest mb-4">
-        {icon}
+        <div className="animate-fade-up [animation-delay:150ms]">
+          <PassportPreview company={spotlight} />
+        </div>
       </div>
-      <h3 className="font-semibold text-brand-dark-text mb-1">{title}</h3>
-      <p className="text-xs text-brand-muted-text">{label}</p>
-    </Card>
+    </section>
   );
 }
 
-function CheckCircle({ className }: { className?: string }) {
+function PassportPreview({ company }: { company: FeaturedCompany | null }) {
+  const name = company?.name ?? "Your company";
+  const line =
+    company?.one_line ?? "Your one-line pitch, problem, product and progress — in one verifiable place.";
+  const facts = [
+    { k: "Industry", v: company?.industry ?? "—" },
+    { k: "Country", v: company?.country ?? "—" },
+    { k: "Stage", v: company?.stage ?? "Idea" },
+    { k: "Product", v: company?.product_status ?? "Prototype" },
+  ];
+  const href = company ? `/companies/${company.slug}` : "/auth/signup?role=founder";
+
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <Link
+      href={href}
+      className="group relative block rotate-[1.2deg] transition duration-500 hover:rotate-0"
     >
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
+      <div className="absolute -inset-3 -z-10 rounded-[28px] bg-brand-forest/5" aria-hidden="true" />
+      <div className="overflow-hidden rounded-2xl border border-line-strong bg-white shadow-[0_30px_80px_-30px_rgba(14,59,44,0.35)]">
+        <div className="flex items-center justify-between bg-brand-forest px-6 py-4 text-paper">
+          <div className="flex items-center gap-2.5">
+            <LogoMark className="h-6 w-6" />
+            <span className="eyebrow text-paper/80">Company Passport</span>
+          </div>
+          <span className="eyebrow text-brand-gold">
+            {company?.is_pilot ? "Pilot · 001" : "Example"}
+          </span>
+        </div>
+
+        <div className="px-6 pt-6 pb-5">
+          <div className="flex items-start gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-brand-pale-green font-display text-3xl text-brand-forest">
+              {name[0]}
+            </div>
+            <div className="min-w-0">
+              <p className="display text-3xl text-ink">{name}</p>
+              <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-soft">{line}</p>
+            </div>
+          </div>
+
+          <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
+            {facts.map((f) => (
+              <div key={f.k} className="bg-paper px-4 py-3">
+                <dt className="eyebrow text-[10px] text-brand-muted-text">{f.k}</dt>
+                <dd className="mt-1 text-sm font-medium capitalize text-ink">{f.v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="mt-5 space-y-2.5">
+            <Row icon={<FileCheck2 className="h-4 w-4" />} label="Funding declaration" value="No external equity raised" />
+            <Row
+              icon={<BadgeCheck className="h-4 w-4" />}
+              label="Latest milestone"
+              value={company?.latestMilestone?.title ?? "Shipped first prototype"}
+            />
+            <Row icon={<Eye className="h-4 w-4" />} label="Evidence" value="Founder submitted" />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-line bg-paper px-6 py-3.5 text-sm">
+          <span className="text-brand-muted-text">
+            {company ? "View live passport" : "Create yours in minutes"}
+          </span>
+          <ArrowUpRight className="h-4 w-4 text-brand-forest transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </div>
+      </div>
+    </Link>
   );
 }
 
-function CalendarIcon({ className }: { className?: string }) {
+function Row({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <div className="flex items-center gap-3 text-sm">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-pale-green text-brand-forest">
+        {icon}
+      </span>
+      <span className="text-brand-muted-text">{label}</span>
+      <span className="ml-auto truncate pl-2 text-right font-medium text-ink">{value}</span>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Marquee strip                                                       */
+/* ------------------------------------------------------------------ */
+
+function Marquee() {
+  const items = [
+    "Pre-seed founders",
+    "First believers",
+    "Evidence over hype",
+    "Open source",
+    "Built in public",
+    "Global by default",
+    "Founder-owned data",
+  ];
+  return (
+    <div className="border-b border-line bg-white/60">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-5 py-5 md:px-8">
+        {items.map((t, i) => (
+          <span key={t} className="flex items-center gap-8 text-sm text-ink-soft">
+            {t}
+            {i < items.length - 1 && <span className="hidden h-1 w-1 rounded-full bg-line-strong sm:inline-block" />}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* How it works                                                        */
+/* ------------------------------------------------------------------ */
+
+function SectionHeader({
+  eyebrow,
+  title,
+  body,
+  center = false,
+}: {
+  eyebrow: string;
+  title: React.ReactNode;
+  body?: string;
+  center?: boolean;
+}) {
+  return (
+    <div className={center ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
+      <p className="eyebrow text-brand-secondary">{eyebrow}</p>
+      <h2 className="display mt-4 text-4xl text-ink md:text-6xl">{title}</h2>
+      {body && <p className="mt-5 text-lg leading-relaxed text-ink-soft">{body}</p>}
+    </div>
+  );
+}
+
+function HowItWorks() {
+  const steps = [
+    {
+      n: "01",
+      title: "Create your Company Passport",
+      body: "One structured, public identity for your company: problem, solution, product, market, team and an honest funding declaration.",
+    },
+    {
+      n: "02",
+      title: "Build your record in public",
+      body: "Log milestones, publish updates and attach evidence. Every claim carries a label — founder submitted, reviewed or independently verified.",
+    },
+    {
+      n: "03",
+      title: "Get found by first believers",
+      body: "Believers discover you in the directory, follow your progress and are there from the start — long before the first round.",
+    },
+  ];
+  return (
+    <section id="how-it-works" className="scroll-mt-28 border-b border-line">
+      <div className="mx-auto max-w-7xl px-5 py-24 md:px-8 md:py-32">
+        <SectionHeader
+          eyebrow="How it works"
+          title={
+            <>
+              From day one to <em>discoverable</em> in three steps.
+            </>
+          }
+        />
+        <ol className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
+          {steps.map((s) => (
+            <li key={s.n} className="flex flex-col bg-paper p-8 md:p-10">
+              <span className="font-mono text-sm text-brand-gold">{s.n}</span>
+              <h3 className="mt-8 text-xl font-semibold tracking-tight text-ink">{s.title}</h3>
+              <p className="mt-3 leading-relaxed text-ink-soft">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Audiences: founders / believers                                     */
+/* ------------------------------------------------------------------ */
+
+function Audiences() {
+  return (
+    <section className="border-b border-line bg-paper-2">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-5 py-24 md:px-8 md:py-32 lg:grid-cols-2">
+        <AudienceCard
+          id="founders"
+          dark
+          eyebrow="For founders"
+          title="You haven't raised. That's the point."
+          body="Qofound is built for companies at the very beginning — before the term sheets, before the warm intros. Show what you're building and who it's for."
+          points={[
+            "A shareable Company Passport you control",
+            "Milestones and evidence that build trust over time",
+            "A place in a curated, global directory",
+            "Visibility with people who back founders early",
+          ]}
+          cta={{ href: "/auth/signup?role=founder", label: "Apply as a founder" }}
+        />
+        <AudienceCard
+          id="believers"
+          eyebrow="For early believers"
+          title="Be there before everyone else."
+          body="Operators, angels, mentors, future customers — anyone who wants to discover remarkable companies early and follow them as they grow."
+          points={[
+            "Discover pre-funding companies across the world",
+            "Follow companies and track real progress",
+            "See evidence labels, not just pitch-deck claims",
+            "Join the founding community of first believers",
+          ]}
+          cta={{ href: "/auth/signup?role=believer", label: "Join as a believer" }}
+        />
+      </div>
+    </section>
+  );
+}
+
+function AudienceCard({
+  id,
+  dark = false,
+  eyebrow,
+  title,
+  body,
+  points,
+  cta,
+}: {
+  id: string;
+  dark?: boolean;
+  eyebrow: string;
+  title: string;
+  body: string;
+  points: string[];
+  cta: { href: string; label: string };
+}) {
+  return (
+    <div
+      id={id}
+      className={`scroll-mt-28 flex flex-col rounded-3xl p-8 md:p-12 ${
+        dark ? "bg-brand-forest text-paper" : "border border-line bg-white text-ink"
+      }`}
     >
-      <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
-      <line x1="16" x2="16" y1="2" y2="22" />
-      <line x1="8" x2="8" y1="2" y2="22" />
-    </svg>
+      <p className={`eyebrow ${dark ? "text-brand-gold" : "text-brand-secondary"}`}>{eyebrow}</p>
+      <h3 className="display mt-5 text-4xl md:text-5xl">{title}</h3>
+      <p className={`mt-5 text-lg leading-relaxed ${dark ? "text-paper/75" : "text-ink-soft"}`}>{body}</p>
+      <ul className="mt-8 space-y-3.5">
+        {points.map((p) => (
+          <li key={p} className="flex items-start gap-3">
+            <BadgeCheck className={`mt-0.5 h-5 w-5 shrink-0 ${dark ? "text-brand-gold" : "text-brand-forest"}`} />
+            <span className={dark ? "text-paper/90" : "text-ink"}>{p}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-10 pt-2">
+        <Link
+          href={cta.href}
+          className={
+            dark
+              ? "inline-flex items-center gap-2 rounded-full bg-paper px-6 py-3 text-[0.95rem] font-medium text-brand-forest transition hover:bg-white"
+              : "btn-primary"
+          }
+        >
+          {cta.label} <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Directory preview (live data)                                       */
+/* ------------------------------------------------------------------ */
+
+function Directory({ featured }: { featured: FeaturedCompany[] }) {
+  return (
+    <section className="border-b border-line">
+      <div className="mx-auto max-w-7xl px-5 py-24 md:px-8 md:py-32">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <SectionHeader
+            eyebrow="The directory"
+            title={
+              <>
+                Meet the <em>first cohort.</em>
+              </>
+            }
+            body="Every company here is pre-funding and documented by its founders. Cohort 01 is forming now — yours could be next."
+          />
+          <Link href="/companies" className="btn-secondary shrink-0 self-start md:self-auto">
+            Browse all companies <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {featured.map((c) => (
+            <Link
+              key={c.id}
+              href={`/companies/${c.slug}`}
+              className="group flex flex-col rounded-2xl border border-line bg-white p-7 transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_20px_50px_-30px_rgba(17,20,16,0.35)]"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-pale-green font-display text-2xl text-brand-forest">
+                  {c.name[0]}
+                </div>
+                {c.is_pilot && (
+                  <span className="eyebrow rounded-full border border-brand-gold/40 bg-brand-gold/10 px-2.5 py-1 text-[10px] text-brand-gold">
+                    Pilot
+                  </span>
+                )}
+              </div>
+              <p className="mt-6 text-xl font-semibold tracking-tight text-ink">{c.name}</p>
+              <p className="mt-2 line-clamp-2 leading-relaxed text-ink-soft">{c.one_line}</p>
+              <div className="mt-6 flex flex-wrap gap-2 pt-1 text-xs">
+                {[c.industry, c.country, c.stage].filter(Boolean).map((t) => (
+                  <span key={t} className="rounded-full bg-paper-2 px-2.5 py-1 capitalize text-ink-soft">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </Link>
+          ))}
+
+          <Link
+            href="/auth/signup?role=founder"
+            className="group flex flex-col justify-between rounded-2xl border border-dashed border-line-strong p-7 transition hover:border-brand-forest hover:bg-white"
+          >
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-dashed border-line-strong text-2xl text-brand-muted-text transition group-hover:border-brand-forest group-hover:text-brand-forest">
+              +
+            </div>
+            <div className="mt-10">
+              <p className="text-xl font-semibold tracking-tight text-ink">Your company here</p>
+              <p className="mt-2 leading-relaxed text-ink-soft">
+                Create your Company Passport and join Cohort 01.
+              </p>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-forest">
+                Apply now <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              </span>
+            </div>
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Principles                                                          */
+/* ------------------------------------------------------------------ */
+
+function Principles() {
+  const items = [
+    {
+      icon: <Eye className="h-5 w-5" />,
+      title: "Evidence over hype",
+      body: "Claims carry visible labels. Nothing is marked verified unless it actually was.",
+    },
+    {
+      icon: <Scale className="h-5 w-5" />,
+      title: "Non-transactional",
+      body: "We don't sell securities, take money or broker deals. Qofound is about discovery and trust.",
+    },
+    {
+      icon: <GitBranch className="h-5 w-5" />,
+      title: "Open source",
+      body: "Apache-2.0. Anyone can inspect, challenge and improve the infrastructure.",
+    },
+    {
+      icon: <Users className="h-5 w-5" />,
+      title: "Founder-owned",
+      body: "Founders control their passport, what's published and when.",
+    },
+    {
+      icon: <Compass className="h-5 w-5" />,
+      title: "Global by default",
+      body: "Great companies start everywhere — not only in a handful of postcodes.",
+    },
+    {
+      icon: <BookOpenText className="h-5 w-5" />,
+      title: "Honest by design",
+      body: "Every passport includes a plain funding declaration. No fabricated traction, ever.",
+    },
+  ];
+  return (
+    <section id="principles" className="scroll-mt-28 border-b border-line bg-paper-2">
+      <div className="mx-auto max-w-7xl px-5 py-24 md:px-8 md:py-32">
+        <SectionHeader
+          eyebrow="Principles"
+          title={
+            <>
+              Built on trust, <em>not hype.</em>
+            </>
+          }
+        />
+        <div className="mt-16 grid grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((i) => (
+            <div key={i.title} className="border-t border-line-strong pt-6">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-forest ring-1 ring-line">
+                {i.icon}
+              </span>
+              <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink">{i.title}</h3>
+              <p className="mt-2 leading-relaxed text-ink-soft">{i.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Manifesto                                                           */
+/* ------------------------------------------------------------------ */
+
+function Manifesto() {
+  return (
+    <section className="relative overflow-hidden bg-brand-forest text-paper">
+      <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,#FAF8F3_1px,transparent_0)] [background-size:28px_28px]" />
+      <div className="relative mx-auto max-w-5xl px-5 py-28 text-center md:px-8 md:py-36">
+        <p className="eyebrow text-brand-gold">Belief Capital</p>
+        <blockquote className="display mt-8 text-4xl leading-[1.1] md:text-6xl">
+          &ldquo;The people who believe in a company at the beginning deserve a way to{" "}
+          <em className="text-brand-gold">find it</em> — and the company deserves a way to be found.&rdquo;
+        </blockquote>
+        <p className="mx-auto mt-10 max-w-2xl text-paper/70">
+          Most companies never get a first chance to be seen. Qofound gives every early company a
+          credible, public beginning — and every believer a place to start.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* FAQ                                                                 */
+/* ------------------------------------------------------------------ */
+
+function Faq() {
+  const items = [
+    {
+      q: "What is Qofound?",
+      a: "Qofound is open infrastructure for companies that haven't taken external investment yet. Founders create a Company Passport — a structured, evidence-labelled profile — and believers discover and follow them.",
+    },
+    {
+      q: "Who should apply as a founder?",
+      a: "Any founder building a company that has not yet received external equity investment, at any stage from idea to early revenue, anywhere in the world.",
+    },
+    {
+      q: "Who are 'early believers'?",
+      a: "Anyone who wants to discover and support companies early: operators, mentors, angels, domain experts and future customers.",
+    },
+    {
+      q: "Is this an investment platform?",
+      a: "No. Qofound does not offer or sell securities, collect money or facilitate investment transactions. Any “First Believer Round” shown on a passport is a founder-declared, non-binding intention.",
+    },
+    {
+      q: "What does it cost?",
+      a: "Nothing. Qofound is free for founders and believers, and the platform is open source under Apache-2.0.",
+    },
+    {
+      q: "Who can see my Company Passport?",
+      a: "Your passport stays private as a draft until you publish it. Once published it appears in the public directory. You can edit it at any time.",
+    },
+  ];
+  return (
+    <section id="faq" className="scroll-mt-28 border-b border-line">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-24 md:px-8 md:py-32 lg:grid-cols-[0.8fr_1.2fr]">
+        <SectionHeader
+          eyebrow="FAQ"
+          title={
+            <>
+              Questions, <em>answered.</em>
+            </>
+          }
+        />
+        <div className="divide-y divide-line border-y border-line">
+          {items.map((i) => (
+            <details key={i.q} className="group py-6 [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-medium text-ink">
+                {i.q}
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-brand-forest transition group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <p className="mt-4 max-w-2xl leading-relaxed text-ink-soft">{i.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Final CTA                                                           */
+/* ------------------------------------------------------------------ */
+
+function FinalCta() {
+  return (
+    <section className="relative overflow-hidden">
+      <div className="paper-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]" />
+      <div className="relative mx-auto max-w-4xl px-5 py-28 text-center md:px-8 md:py-36">
+        <p className="eyebrow text-brand-secondary">Cohort 01 · Now forming</p>
+        <h2 className="display mt-6 text-5xl text-ink md:text-7xl">
+          Every company has a beginning. <em className="text-brand-forest">Make yours visible.</em>
+        </h2>
+        <div className="mt-12 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link href="/auth/signup?role=founder" className="btn-primary">
+            Apply as a founder <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link href="/auth/signup?role=believer" className="btn-secondary">
+            Join as an early believer
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

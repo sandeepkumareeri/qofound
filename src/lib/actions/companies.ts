@@ -42,9 +42,13 @@ export async function listPublishedCompanies(filters?: {
   if (filters?.productStatus)
     query = query.eq("product_status", filters.productStatus);
   if (filters?.search) {
-    query = query.ilike("name", `%${filters.search}%`).or(
-      `one_line.ilike.%${filters.search}%,description.ilike.%${filters.search}%`
-    );
+    // Strip characters that have meaning in PostgREST filter strings.
+    const s = filters.search.replace(/[,()%*\\]/g, " ").trim().slice(0, 80);
+    if (s) {
+      query = query.or(
+        `name.ilike.%${s}%,one_line.ilike.%${s}%,description.ilike.%${s}%`
+      );
+    }
   }
 
   const { data, error } = await query;

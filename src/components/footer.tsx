@@ -1,45 +1,77 @@
-"use client";
-
 import Link from "next/link";
+import { Logo } from "@/components/logo";
+
+const COLUMNS = [
+  {
+    title: "Program",
+    links: [
+      { href: "/#founders", label: "For founders" },
+      { href: "/#believers", label: "For believers" },
+      { href: "/#how-it-works", label: "How it works" },
+      { href: "/#faq", label: "FAQ" },
+    ],
+  },
+  {
+    title: "Platform",
+    links: [
+      { href: "/companies", label: "Company directory" },
+      { href: "/auth/signup", label: "Create a Company Passport" },
+      { href: "/auth/login", label: "Sign in" },
+    ],
+  },
+  {
+    title: "Open source",
+    links: [
+      { href: "https://github.com/sandeepkumareeri/qofound", label: "GitHub", external: true },
+      { href: "/#principles", label: "Principles" },
+    ],
+  },
+];
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-brand-pale-green mt-auto">
-      <div className="mx-auto max-w-7xl px-6 py-12">
-        <div className="md:flex md:items-center md:justify-between gap-6">
-          <div className="flex items-center gap-2">
-            <div className="h-6 w-6 rounded bg-brand-forest flex items-center justify-center text-brand-warm-white font-bold text-[10px]">
-              Q
+    <footer className="mt-auto border-t border-line bg-paper-2">
+      <div className="mx-auto max-w-7xl px-5 py-16 md:px-8">
+        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+          <div className="max-w-sm">
+            <Logo />
+            <p className="mt-5 text-sm leading-relaxed text-brand-muted-text">
+              Open infrastructure where pre-funding companies document their journey — and meet the
+              people who believe in them first.
+            </p>
+          </div>
+          {COLUMNS.map((col) => (
+            <div key={col.title}>
+              <p className="eyebrow text-brand-muted-text">{col.title}</p>
+              <ul className="mt-4 space-y-3">
+                {col.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="text-sm text-ink-soft transition hover:text-ink"
+                      {...("external" in link && link.external
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <span className="font-bold text-brand-dark-text">Qofound</span>
-          </div>
-          <p className="text-sm text-brand-muted-text max-w-xs md:max-w-none">
-            Open-source infrastructure for discovering, documenting and
-            understanding early-stage companies. Early, non-transactional
-            product — no investment money is collected or securities issued.
-          </p>
+          ))}
         </div>
-        <div className="mt-8 md:mt-0 md:flex md:items-center md:justify-between gap-4 text-xs text-brand-muted-text border-t border-brand-secondary/40 pt-6">
-          <p>© {new Date().getFullYear()} Qofound contributors. Apache-2.0.</p>
-          <div className="flex gap-4">
-            <Link
-              href="https://github.com/qofound/qofound"
-              className="hover:text-brand-forest"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </Link>
-            <Link href="/companies" className="hover:text-brand-forest">
-              Companies
-            </Link>
-            <Link href="/believer" className="hover:text-brand-forest">
-              Believer dashboard
-            </Link>
-            <Link href="#" className="hover:text-brand-forest">
-              Privacy
-            </Link>
-          </div>
+
+        <div className="mt-14 border-t border-line pt-6">
+          <p className="max-w-4xl text-xs leading-relaxed text-brand-muted-text">
+            Qofound is an early, non-transactional platform. It does not offer, sell or issue
+            securities, collect investment money, or provide investment advice. Company information
+            is submitted by founders and labelled accordingly; it is not verified unless marked
+            &ldquo;Independently verified&rdquo;.
+          </p>
+          <p className="mt-4 text-xs text-brand-muted-text">
+            © {new Date().getFullYear()} Qofound contributors · Apache-2.0
+          </p>
         </div>
       </div>
     </footer>

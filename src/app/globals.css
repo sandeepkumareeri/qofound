@@ -4,26 +4,51 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ------------------------------------------------------------------ */
+/* Qofound brand system                                                */
+/*   Paper  #FAF8F3  — warm off-white page                             */
+/*   Ink    #111410  — primary text                                    */
+/*   Forest #0E3B2C  — brand, primary actions                          */
+/*   Gold   #B8862F  — "believer" accent, used sparingly               */
+/* ------------------------------------------------------------------ */
 @theme {
-  --color-brand-forest: #163B2D;
-  --color-brand-secondary: #2E7654;
-  --color-brand-gold: #C59A45;
-  --color-brand-warm-white: #FAF9F5;
-  --color-brand-pale-green: #EEF4F0;
-  --color-brand-dark-text: #202923;
-  --color-brand-muted-text: #64736A;
+  --color-paper: #FAF8F3;
+  --color-paper-2: #F3F0E7;
+  --color-ink: #111410;
+  --color-ink-soft: #3A403A;
+  --color-line: #E4DFD3;
+  --color-line-strong: #CFC8B8;
 
-  --color-primary: #163B2D;
-  --color-primary-foreground: #FAF9F5;
-  --color-accent: #EEF4F0;
-  --color-accent-foreground: #202923;
+  /* Brand tokens (kept by name so existing dashboard/admin pages inherit) */
+  --color-brand-forest: #0E3B2C;
+  --color-brand-secondary: #1F5E45;
+  --color-brand-gold: #B8862F;
+  --color-brand-warm-white: #FAF8F3;
+  --color-brand-pale-green: #EAF1EC;
+  --color-brand-dark-text: #111410;
+  --color-brand-muted-text: #5D675F;
+
+  --font-display: var(--font-serif), ui-serif, Georgia, serif;
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -64,82 +89,98 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #FAF8F3;
+  --foreground: #111410;
+  --card: #FFFFFF;
+  --card-foreground: #111410;
+  --popover: #FFFFFF;
+  --popover-foreground: #111410;
+  --primary: #0E3B2C;
+  --primary-foreground: #FAF8F3;
+  --secondary: #F3F0E7;
+  --secondary-foreground: #111410;
+  --muted: #F3F0E7;
+  --muted-foreground: #5D675F;
+  --accent: #EAF1EC;
+  --accent-foreground: #0E3B2C;
+  --destructive: #B42318;
+  --border: #E4DFD3;
+  --input: #D9D3C4;
+  --ring: #1F5E45;
+  --chart-1: #0E3B2C;
+  --chart-2: #1F5E45;
+  --chart-3: #B8862F;
+  --chart-4: #5D675F;
+  --chart-5: #CFC8B8;
+  --radius: 0.75rem;
+  --sidebar: #F3F0E7;
+  --sidebar-foreground: #111410;
+  --sidebar-primary: #0E3B2C;
+  --sidebar-primary-foreground: #FAF8F3;
+  --sidebar-accent: #EAF1EC;
+  --sidebar-accent-foreground: #0E3B2C;
+  --sidebar-border: #E4DFD3;
+  --sidebar-ring: #1F5E45;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: #0E3B2C;
+    color: #FAF8F3;
+  }
+}
+
+@layer components {
+  /* Editorial display headline (serif) */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+  /* Small monospace eyebrow label */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  /* Subtle paper grid used behind hero sections */
+  .paper-grid {
+    background-image:
+      linear-gradient(to right, rgb(17 20 16 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(17 20 16 / 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-forest px-6 py-3 text-[0.95rem] font-medium text-paper transition hover:bg-brand-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line-strong bg-white/60 px-6 py-3 text-[0.95rem] font-medium text-ink transition hover:border-ink hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-forest;
+  }
+  .field {
+    @apply w-full rounded-lg border border-input bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-brand-muted-text/70 transition focus:border-brand-secondary focus:outline-none focus:ring-3 focus:ring-brand-secondary/15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
