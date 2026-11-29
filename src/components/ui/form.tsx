@@ -80,8 +80,9 @@ type FormMessageProps = {
 } & React.HTMLAttributes<HTMLSpanElement>;
 
 function FormMessage({ name, className, ...props }: FormMessageProps) {
-  const { getFieldState } = useFormContext<FieldValues>();
-  const fieldState = name ? getFieldState(name) : undefined;
+  // useFormContext() is null outside a <Form>/<FormProvider>; don't crash.
+  const ctx = useFormContext<FieldValues>();
+  const fieldState = name && ctx ? ctx.getFieldState(name) : undefined;
   const hasError = !!fieldState?.error;
   return (
     <span

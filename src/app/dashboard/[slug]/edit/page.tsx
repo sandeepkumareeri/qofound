@@ -446,11 +446,12 @@ function EvidenceSection({ companyId }: { companyId: string }) {
         founder submitted. Only Qofound reviewers can mark evidence reviewed or independently verified.
       </p>
 
+      <Form {...form}>
       <form
         onSubmit={(e) => onAdd(form.getValues(), e)}
         className="grid sm:grid-cols-2 gap-4"
       >
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 sm:col-span-2">
           <FormField
             control={form.control}
             name="title"
@@ -460,38 +461,11 @@ function EvidenceSection({ companyId }: { companyId: string }) {
                 <FormControl>
                   <Input {...field} placeholder="Pitch deck" />
                 </FormControl>
-                <FormMessage />
+                <FormMessage name="title" />
               </FormItem>
             )}
           />
           </div>
-          <div className="flex flex-col gap-2">
-            <FormField
-              control={form.control}
-              name="label"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Evidence label</FormLabel>
-                  <FormControl>
-                    <Select {...field} onValueChange={field.onValueChange as any}>
-                      <SelectValue placeholder="Label" />
-                      <SelectContent>
-                        {EVIDENCE_LABELS.map((l) => (
-                          <SelectItem key={l.value} value={l.value}>
-                            {l.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                    </Select>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            </div>
           <div className="flex flex-col gap-2 sm:col-span-2">
             <FormField
               control={form.control}
@@ -519,6 +493,7 @@ function EvidenceSection({ companyId }: { companyId: string }) {
             <Button type="submit">Upload evidence</Button>
           </div>
         </form>
+        </Form>
 
         <div className="space-y-3">
           {evidence.length === 0 && (
