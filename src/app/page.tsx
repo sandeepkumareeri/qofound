@@ -69,14 +69,14 @@ function Hero({ spotlight }: { spotlight: FeaturedCompany | null }) {
           <p className="eyebrow inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-white/70 px-3 py-1.5 text-[10px] text-brand-secondary sm:text-xs">
             <Sprout className="h-3.5 w-3.5 shrink-0" /> Belief Capital · Cohort 01
           </p>
-          <h1 className="display mt-7 text-[2.9rem] text-ink sm:text-7xl lg:text-[5.5rem]">
-            Where great companies find their{" "}
-            <em className="text-brand-forest">first believers.</em>
+          <h1 className="display mt-7 text-[3.4rem] text-ink sm:text-8xl lg:text-[7rem]">
+            Believe First.
+            <br />
+            <em className="text-brand-forest">Own First.</em>
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-soft md:text-xl">
-            Qofound is an open program for founders who haven&rsquo;t raised yet. Build an
-            evidence-backed Company Passport, show your progress in public, and get discovered by
-            the people who believe in you before anyone else does.
+            Discover promising companies early. Give early believers a chance to participate in
+            their journeys through legally permitted ownership structures.
           </p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link href="/auth/signup?role=founder" className="btn-primary">
@@ -87,7 +87,7 @@ function Hero({ spotlight }: { spotlight: FeaturedCompany | null }) {
             </Link>
           </div>
           <p className="mt-6 text-sm text-brand-muted-text">
-            Free to join · Open source · No investment transactions
+            Free to join · Open source · Nothing on Qofound is an offer of securities
           </p>
         </div>
 
@@ -456,8 +456,8 @@ function Principles() {
     },
     {
       icon: <Scale className="h-5 w-5" />,
-      title: "Non-transactional",
-      body: "We don't sell securities, take money or broker deals. Qofound is about discovery and trust.",
+      title: "Legally permitted, always",
+      body: "Qofound doesn't sell securities, hold money or broker deals. Any ownership opportunity must use a structure that is permitted by law where the company and believer are.",
     },
     {
       icon: <GitBranch className="h-5 w-5" />,
@@ -549,8 +549,8 @@ function Faq() {
       a: "Anyone who wants to discover and support companies early: operators, mentors, angels, domain experts and future customers.",
     },
     {
-      q: "Is this an investment platform?",
-      a: "No. Qofound does not offer or sell securities, collect money or facilitate investment transactions. Any “First Believer Round” shown on a passport is a founder-declared, non-binding intention.",
+      q: "Can I actually own part of a company through Qofound?",
+      a: "Not today. Qofound is where believers discover companies early and follow their journeys. Our aim is to give early believers a chance to participate through ownership structures that are legally permitted in their country — but Qofound does not currently offer, sell or issue securities, collect money or facilitate investments. Any “First Believer Round” shown on a passport is a founder-declared, non-binding intention.",
     },
     {
       q: "What does it cost?",

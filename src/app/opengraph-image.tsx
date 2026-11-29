@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Qofound — Where great companies find their first believers";
+export const alt = "Qofound — Believe First. Own First.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -56,11 +56,16 @@ export default function OpengraphImage() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 84, lineHeight: 1.04, letterSpacing: -3, fontWeight: 600 }}>
-            Where great companies find their first believers.
+          <div style={{ display: "flex", fontSize: 112, lineHeight: 1.0, letterSpacing: -4, fontWeight: 600 }}>
+            Believe First.
           </div>
-          <div style={{ display: "flex", marginTop: 28, fontSize: 30, color: "rgba(250,248,243,0.75)" }}>
-            Build an evidence-backed Company Passport. Get discovered early.
+          <div
+            style={{ display: "flex", fontSize: 112, lineHeight: 1.0, letterSpacing: -4, fontWeight: 600, color: "#E2B85C" }}
+          >
+            Own First.
+          </div>
+          <div style={{ display: "flex", marginTop: 30, fontSize: 30, color: "rgba(250,248,243,0.75)" }}>
+            Discover promising companies early — and be there from the start.
           </div>
         </div>
 
@@ -75,7 +80,7 @@ export default function OpengraphImage() {
           }}
         >
           <div style={{ display: "flex" }}>For founders &amp; early believers</div>
-          <div style={{ display: "flex" }}>Free · Open source · Non-transactional</div>
+          <div style={{ display: "flex" }}>Free · Open source · Legally permitted structures only</div>
         </div>
       </div>
     ),

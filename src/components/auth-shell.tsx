@@ -19,13 +19,13 @@ export function AuthShell({
         <p className="eyebrow relative text-brand-gold">The Belief Capital program · Cohort 01</p>
         <div className="relative">
           <p className="display text-5xl leading-[1.05] xl:text-6xl">
-            Every company has a beginning. <em className="text-brand-gold">Make yours visible.</em>
+            Believe First. <em className="text-brand-gold">Own First.</em>
           </p>
           <ul className="mt-10 space-y-4 text-paper/85">
             {[
               "An evidence-backed Company Passport",
               "Discovery by early believers worldwide",
-              "Free, open source, non-transactional",
+              "Free and open source",
             ].map((t) => (
               <li key={t} className="flex items-center gap-3">
                 <BadgeCheck className="h-5 w-5 text-brand-gold" /> {t}
@@ -34,7 +34,7 @@ export function AuthShell({
           </ul>
         </div>
         <p className="relative text-xs text-paper/50">
-          Qofound does not offer securities or collect investment money.
+          Nothing on Qofound is an offer of securities. Qofound does not collect investment money.
         </p>
       </aside>
 

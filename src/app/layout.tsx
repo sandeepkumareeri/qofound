@@ -26,9 +26,9 @@ const serif = Instrument_Serif({
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://qofound.teacherdox.com";
 
-const TITLE = "Qofound — Where great companies find their first believers";
+const TITLE = "Qofound — Believe First. Own First.";
 const DESCRIPTION =
-  "An open program for pre-funding founders. Build an evidence-backed Company Passport, document your progress in public, and get discovered by the people who believe in you first.";
+  "Discover promising companies early. Give early believers a chance to participate in their journeys through legally permitted ownership structures.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
