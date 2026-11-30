@@ -43,3 +43,11 @@ Thumbs.db
 .open-next
 .wrangler
 .dev.vars
+
+# Remotion video project
+video/node_modules
+video/out
+# generated audio (rebuild: decode audio/vo*.mp3 to wav, then python audio/build_audio.py)
+video/audio/*.wav
+video/audio/*.npy
+video/public/*.wav
