@@ -426,7 +426,6 @@ execute procedure public.set_updated_at();
 -- ------------------------------------------------------------------
 -- 11. Believer circles (Circle of 10) — migration 20261130_believer_circles
 -- ------------------------------------------------------------------
-
 create table public.believer_circles (
   id uuid default gen_random_uuid() primary key,
   company_id uuid not null unique references public.companies(id) on delete cascade,
@@ -443,6 +442,7 @@ create table public.believer_circles (
 
 alter table public.believer_circles enable row level security;
 
+-- Public: only open/closed circles of published companies.
 create policy "Believer circles of published companies are public"
   on public.believer_circles for select
   using (
@@ -453,6 +453,7 @@ create policy "Believer circles of published companies are public"
     )
   );
 
+-- Founders manage their own circle.
 create policy "Founders manage their own believer circle"
   on public.believer_circles for all
   using (
@@ -462,6 +463,7 @@ create policy "Founders manage their own believer circle"
     )
   );
 
+-- Trigger: cannot open a circle unless the company is published.
 create or replace function public.require_published_to_open()
 returns trigger as $$
 begin
@@ -478,15 +480,19 @@ end;
 $$ language plpgsql set search_path = public;
 
 create trigger believer_circles_open_gate
-before update on public.believer_circles
+before insert or update on public.believer_circles
 for each row
 execute procedure public.require_published_to_open();
 
+-- Updated-at trigger.
 create trigger set_believer_circles_updated_at
 before update on public.believer_circles
 for each row
 execute procedure public.set_updated_at();
 
+-- ------------------------------------------------------------------
+-- 12. Circle terms (private, 1:1 with circle)
+-- ------------------------------------------------------------------
 create table public.circle_terms (
   circle_id uuid primary key references public.believer_circles(id) on delete cascade,
   seat_amount_inr int not null default 50000 check (seat_amount_inr between 10000 and 500000),
@@ -497,6 +503,37 @@ create table public.circle_terms (
 
 alter table public.circle_terms enable row level security;
 
+-- (circle_terms policies are created after seat_requests below — they reference it.)
+
+create trigger set_circle_terms_updated_at
+before update on public.circle_terms
+for each row
+execute procedure public.set_updated_at();
+
+-- ------------------------------------------------------------------
+-- 13. Seat requests
+-- ------------------------------------------------------------------
+create table public.seat_requests (
+  id uuid default gen_random_uuid() primary key,
+  circle_id uuid not null references public.believer_circles(id) on delete cascade,
+  believer_id uuid not null references public.profiles(id) on delete cascade,
+  message text check (char_length(message) <= 1000),
+  acknowledged_at timestamptz not null,
+  status text not null default 'requested' check (status in ('requested','invited','declined','confirmed','withdrawn')),
+  show_publicly boolean not null default false,
+  seat_number int check (seat_number is null or seat_number > 0),
+  allotment_attested_at timestamptz,
+  confirmed_at timestamptz,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  unique (circle_id, believer_id),
+  unique (circle_id, seat_number)
+);
+
+alter table public.seat_requests enable row level security;
+
+-- circle_terms policies (need seat_requests to exist).
+-- Private: founder, or a believer who has been invited/confirmed on this circle.
 create policy "Circle terms are private"
   on public.circle_terms for select
   using (
@@ -524,30 +561,7 @@ create policy "Founders manage circle terms"
     )
   );
 
-create trigger set_circle_terms_updated_at
-before update on public.circle_terms
-for each row
-execute procedure public.set_updated_at();
-
-create table public.seat_requests (
-  id uuid default gen_random_uuid() primary key,
-  circle_id uuid not null references public.believer_circles(id) on delete cascade,
-  believer_id uuid not null references public.profiles(id) on delete cascade,
-  message text check (char_length(message) <= 1000),
-  acknowledged_at timestamptz not null,
-  status text not null default 'requested' check (status in ('requested','invited','declined','confirmed','withdrawn')),
-  show_publicly boolean not null default false,
-  seat_number int check (seat_number is null or seat_number > 0),
-  allotment_attested_at timestamptz,
-  confirmed_at timestamptz,
-  created_at timestamptz default now(),
-  updated_at timestamptz default now(),
-  unique (circle_id, believer_id),
-  unique (circle_id, seat_number)
-);
-
-alter table public.seat_requests enable row level security;
-
+-- Visible to the believer and the circle's founder.
 create policy "Seat requests are visible to believer and founder"
   on public.seat_requests for select
   using (
@@ -559,6 +573,7 @@ create policy "Seat requests are visible to believer and founder"
     )
   );
 
+-- Believers can request a seat on an open circle (not the founder).
 create policy "Believers can request a seat"
   on public.seat_requests for insert
   with check (
@@ -575,6 +590,7 @@ create policy "Believers can request a seat"
     )
   );
 
+-- Believer (own row) or founder (their circle) can update.
 create policy "Believer and founder can update seat requests"
   on public.seat_requests for update
   using (
@@ -586,6 +602,7 @@ create policy "Believer and founder can update seat requests"
     )
   );
 
+-- Guard trigger: field-level + transition rules for seat_requests updates.
 create or replace function public.guard_seat_request_update()
 returns trigger as $$
 declare
@@ -593,6 +610,7 @@ declare
   is_founder boolean;
   is_believer boolean;
 begin
+  -- SQL editor / service role bypasses the guard (admin repair).
   if caller_id is null then
     return new;
   end if;
@@ -606,6 +624,7 @@ begin
   select (believer_id = caller_id) into is_believer
   from public.seat_requests where id = new.id;
 
+  -- Believer (and not founder): only withdraw (requested/invited) and toggle show_publicly.
   if is_believer and not is_founder then
     if new.status is distinct from old.status then
       if not (old.status in ('requested','invited') and new.status = 'withdrawn') then
@@ -624,12 +643,23 @@ begin
     return new;
   end if;
 
+  -- Founder: restricted transitions and immutable fields.
   if is_founder then
     if new.message is distinct from old.message
        or new.believer_id is distinct from old.believer_id
        or new.show_publicly is distinct from old.show_publicly
        or new.acknowledged_at is distinct from old.acknowledged_at then
       raise exception 'Founders may not change message, believer, show_publicly or acknowledged_at';
+    end if;
+
+    -- Seat fields are set only by the confirm transition below.
+    if not (new.status = 'confirmed' and old.status is distinct from 'confirmed') then
+      if new.circle_id is distinct from old.circle_id
+         or new.seat_number is distinct from old.seat_number
+         or new.confirmed_at is distinct from old.confirmed_at
+         or new.allotment_attested_at is distinct from old.allotment_attested_at then
+        raise exception 'Seat number, confirmation and attestation are set only when confirming';
+      end if;
     end if;
 
     if new.status is distinct from old.status then
@@ -644,6 +674,7 @@ begin
       end if;
 
       if new.status = 'confirmed' then
+        -- Checklist gate: allotment + certificates must be ticked.
         if not exists (
           select 1 from public.believer_circles bc
           where bc.id = new.circle_id
@@ -652,15 +683,18 @@ begin
         ) then
           raise exception 'Confirm requires allotment and certificates checklist steps';
         end if;
+        -- Per-seat attestation must be set.
         if new.allotment_attested_at is null then
           raise exception 'Confirm requires an allotment attestation';
         end if;
+        -- Assign next free seat number.
         new.seat_number := (
           select coalesce(max(sr.seat_number), 0) + 1
           from public.seat_requests sr
           where sr.circle_id = new.circle_id and sr.status = 'confirmed'
         );
         new.confirmed_at := now();
+        -- Reject if confirmed count would exceed seats_total.
         if (select seats_total from public.believer_circles where id = new.circle_id)
            <= (select count(*) from public.seat_requests
                where circle_id = new.circle_id and status = 'confirmed')
@@ -686,6 +720,9 @@ before update on public.seat_requests
 for each row
 execute procedure public.set_updated_at();
 
+-- ------------------------------------------------------------------
+-- 14. Public read function
+-- ------------------------------------------------------------------
 create or replace function public.circle_public_view(p_company_id uuid)
 returns json
 language plpgsql

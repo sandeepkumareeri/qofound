@@ -1,381 +1,354 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   getFounderCircle,
-  upsertCircle,
-  setCircleStatus,
   setChecklistStep,
+  setCircleStatus,
+  upsertCircle,
 } from "@/lib/actions/circles";
-import { formatInr } from "@/lib/circle-math";
-import { CHECKLIST_STEPS } from "@/lib/validations";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
+import { CHECKLIST_STEPS, type ChecklistStepId } from "@/lib/validations";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { InvitationPanel } from "./invitation-panel";
-import { ShieldAlert } from "lucide-react";
+  circleWarnings,
+  formatInr,
+  minRaise,
+  percentPerSeat,
+  totalRaise,
+  valuationCap,
+} from "@/lib/circle-math";
+import { SeatRequestsPanel, type SeatRequestItem } from "./seat-requests-panel";
 
-interface CircleData {
-  circle: any;
-  terms: any;
-  requests: any[];
+type Status = "draft" | "open" | "closed";
+
+interface FounderCircle {
+  circle: {
+    id: string;
+    status: Status;
+    seats_total: number;
+    pool_percent: number;
+    min_seats: number;
+    perks: string[] | null;
+    founder_note: string | null;
+    checklist: Record<string, string> | null;
+  } | null;
+  terms: { seat_amount_inr: number; instrument: string; discount_percent: number } | null;
+  requests: SeatRequestItem[];
 }
 
-interface CircleManagerProps {
-  companyId: string;
+const DEFAULTS = {
+  seatsTotal: 10,
+  minSeats: 6,
+  poolPercent: 5,
+  seatAmountInr: 50000,
+  instrument: "ccps" as "ccps" | "equity",
+  discountPercent: 20,
+  perks: "",
+  founderNote: "",
+};
+
+function errorText(e: unknown, fallback: string) {
+  if (e instanceof Error) return e.message;
+  if (e && typeof e === "object" && "message" in e) return String((e as { message: unknown }).message);
+  if (e && typeof e === "object" && "formErrors" in e) return "Please check the values you entered.";
+  return fallback;
 }
 
-export function CircleManager({ companyId }: CircleManagerProps) {
-  const [data, setData] = useState<CircleData | null>(null);
+export function CircleManager({ companyId }: { companyId: string }) {
+  const [data, setData] = useState<FounderCircle | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<"settings" | "terms" | "checklist" | "requests">("settings");
+  const [form, setForm] = useState(DEFAULTS);
+  const [saving, setSaving] = useState(false);
   const [statusPending, setStatusPending] = useState(false);
-  const [checklistPending, setChecklistPending] = useState<Set<string>>(new Set());
-  const [settingsPending, setSettingsPending] = useState(false);
+  const [stepPending, setStepPending] = useState<string | null>(null);
 
-  const [settings, setSettings] = useState({
-    seatsTotal: "10",
-    poolPercent: "5",
-    minSeats: "6",
-    perks: "",
-    founderNote: "",
-  });
-  const [termsForm, setTermsForm] = useState({
-    seatAmountInr: "50000",
-    instrument: "ccps",
-    discountPercent: "20",
-  });
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const result = await getFounderCircle(companyId);
-      if (cancelled) return;
-      if (result.error) {
-        toast.error(result.error instanceof Error ? result.error.message : "Failed to load circle");
-        setLoading(false);
-        return;
-      }
-      const circle = result.circle;
-      setData(result as CircleData);
-      setSettings({
-        seatsTotal: String(circle?.seats_total ?? 10),
-        poolPercent: String(circle?.pool_percent ?? 5),
-        minSeats: String(circle?.min_seats ?? 6),
-        perks: Array.isArray(circle?.perks) ? (circle.perks as string[]).join(", ") : "",
-        founderNote: circle?.founder_note ?? "",
-      });
-      setTermsForm({
-        seatAmountInr: String(result.terms?.seat_amount_inr ?? 50000),
-        instrument: result.terms?.instrument ?? "ccps",
-        discountPercent: String(result.terms?.discount_percent ?? 20),
-      });
+  const reload = useCallback(async (syncForm: boolean) => {
+    const result = await getFounderCircle(companyId);
+    if ("error" in result && result.error) {
+      toast.error(errorText(result.error, "Couldn't load your circle."));
       setLoading(false);
-    })();
-    return () => {
-      cancelled = true;
-    };
+      return;
+    }
+    const next = result as unknown as FounderCircle;
+    setData(next);
+    if (syncForm && next.circle) {
+      setForm({
+        seatsTotal: next.circle.seats_total,
+        minSeats: next.circle.min_seats,
+        poolPercent: Number(next.circle.pool_percent),
+        seatAmountInr: next.terms?.seat_amount_inr ?? DEFAULTS.seatAmountInr,
+        instrument: (next.terms?.instrument as "ccps" | "equity") ?? "ccps",
+        discountPercent: next.terms?.discount_percent ?? DEFAULTS.discountPercent,
+        perks: (next.circle.perks ?? []).join("\n"),
+        founderNote: next.circle.founder_note ?? "",
+      });
+    }
+    setLoading(false);
   }, [companyId]);
 
-  const circle = data?.circle;
+  useEffect(() => {
+    // Initial load; setState happens after the awaited fetch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void reload(true);
+  }, [reload]);
+
+  if (loading) {
+    return <div className="flex h-48 items-center justify-center text-ink-soft">Loading your circle…</div>;
+  }
+
+  const circle = data?.circle ?? null;
   const requests = data?.requests ?? [];
+  const checklist = circle?.checklist ?? {};
+  const doneSteps = CHECKLIST_STEPS.filter((s) => checklist[s.id]).length;
+  const checklistReady = Boolean(checklist.allotment && checklist.certificates);
+  const confirmedCount = requests.filter((r) => r.status === "confirmed").length;
 
-  if (loading) return <div className="h-64 flex items-center justify-center">Loading circle…</div>;
-  if (!data) return <div className="py-10 px-6">Unable to load circle.</div>;
+  const raise = totalRaise(form.seatsTotal, form.seatAmountInr);
+  const warnings = circleWarnings(form.poolPercent);
 
-  const saveBoth = async () => {
-    const result = await upsertCircle(companyId, {
-      seatsTotal: Number(settings.seatsTotal) || undefined,
-      poolPercent: Number(settings.poolPercent) || undefined,
-      minSeats: Number(settings.minSeats) || undefined,
-      perks: settings.perks.split(",").map((s) => s.trim()).filter(Boolean),
-      founderNote: settings.founderNote || undefined,
-    }, {
-      seatAmountInr: Number(termsForm.seatAmountInr) || undefined,
-      instrument: termsForm.instrument as "ccps" | "equity",
-      discountPercent: Number(termsForm.discountPercent) || undefined,
-    });
-    return result;
-  };
-
-  const onSaveSettings = async (e: React.FormEvent) => {
+  const onSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSettingsPending(true);
-    const result = await saveBoth();
-    setSettingsPending(false);
-    if (result.error) {
-      toast.error(result.error instanceof Error ? result.error.message : "Failed to save settings");
-      return;
-    }
-    toast.success("Circle settings saved");
+    setSaving(true);
+    const result = await upsertCircle(
+      companyId,
+      {
+        seatsTotal: form.seatsTotal,
+        minSeats: form.minSeats,
+        poolPercent: form.poolPercent,
+        perks: form.perks.split("\n").map((p) => p.trim()).filter(Boolean),
+        founderNote: form.founderNote,
+      },
+      {
+        seatAmountInr: form.seatAmountInr,
+        instrument: form.instrument,
+        discountPercent: form.discountPercent,
+      },
+    );
+    setSaving(false);
+    if (result.error) return void toast.error(errorText(result.error, "Couldn't save."));
+    toast.success(circle ? "Circle saved" : "Circle created as a draft");
+    await reload(true);
   };
 
-  const onSaveTerms = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const result = await saveBoth();
-    if (result.error) {
-      toast.error(result.error instanceof Error ? result.error.message : "Failed to save terms");
-      return;
-    }
-    toast.success("Circle terms saved");
-  };
-
-  const onToggleStatus = async () => {
-    const next = circle.status === "open" ? "closed" : "open";
+  const changeStatus = async (next: Status) => {
+    if (!circle) return;
     setStatusPending(true);
     const result = await setCircleStatus(circle.id, next);
     setStatusPending(false);
     if (result.error) {
-      toast.error(result.error instanceof Error ? result.error.message : "Failed to update status");
-      return;
+      return void toast.error(
+        errorText(result.error, "Couldn't change status.").includes("published")
+          ? "Publish your Company Passport before opening the circle."
+          : errorText(result.error, "Couldn't change status."),
+      );
     }
-    toast.success(`Circle ${next}`);
+    toast.success(next === "open" ? "Circle is open to requests" : next === "closed" ? "Circle closed" : "Circle moved to draft");
+    await reload(false);
   };
 
-  const onToggleChecklist = async (stepId: string, done: boolean) => {
-    setChecklistPending((p) => new Set([...p, stepId]));
-    const result = await setChecklistStep(circle.id, stepId as any, done);
-    setChecklistPending((p) => { const n = new Set(p); n.delete(stepId); return n; });
-    if (result.error) {
-      toast.error(result.error instanceof Error ? result.error.message : "Failed to update checklist");
-      return;
-    }
+  const toggleStep = async (id: ChecklistStepId, done: boolean) => {
+    if (!circle) return;
+    setStepPending(id);
+    const result = await setChecklistStep(circle.id, id, done);
+    setStepPending(null);
+    if (result.error) return void toast.error(errorText(result.error, "Couldn't update the checklist."));
+    await reload(false);
   };
 
-  const isStepDone = (stepId: string) => Boolean(circle?.checklist?.[stepId]);
-
-  const totalSeats = Number(settings.seatsTotal) || 0;
-  const seatAmount = Number(termsForm.seatAmountInr) || 0;
-  const poolPercent = Number(settings.poolPercent) || 0;
-  const totalRaise = totalSeats * seatAmount;
-  const valuationCap = poolPercent > 0 ? Math.round(totalRaise / (poolPercent / 100)) : 0;
-
-  const statusLabel = (s: string) => (s === "open" ? "Open" : s === "closed" ? "Closed" : "Draft");
+  const num = (v: string) => (v === "" ? 0 : Number(v));
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+    <div className="space-y-10">
+      {/* Header + status */}
+      <div className="flex flex-col gap-5 rounded-3xl border border-line bg-white p-6 md:flex-row md:items-center md:justify-between md:p-8">
         <div>
-          <h2 className="text-xl font-bold text-brand-dark-text">Believer Circle</h2>
-          <p className="text-brand-muted-text text-sm">
-            Manage your Circle of First Believers. Any ownership allotment happens off-platform through
-            legally permitted structures. Qofound does not collect money, issue securities or broker deals.
+          <p className="eyebrow text-brand-secondary">Circle of First Believers</p>
+          <h2 className="display mt-2 text-4xl text-ink">Your Circle of {form.seatsTotal}</h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
+            Believers request seats from your public passport. You choose who to invite. Any investment
+            happens privately with your company secretary — Qofound never collects or holds money.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant={circle.status === "open" ? "default" : "secondary"}>
-            {statusLabel(circle.status)}
-          </Badge>
-          <Button
-            size="sm"
-            onClick={onToggleStatus}
-            disabled={statusPending || !circle.id}
-          >
-            {statusPending ? "Updating…" : circle.status === "open" ? "Close circle" : "Open circle"}
-          </Button>
+        <div className="flex shrink-0 flex-col items-start gap-3 md:items-end">
+          <span className="eyebrow rounded-full border border-line bg-paper-2 px-3 py-1 text-[10px] text-ink-soft">
+            {circle ? `Status: ${circle.status}` : "Not created yet"}
+          </span>
+          {circle && (
+            <div className="flex flex-wrap gap-2">
+              {circle.status !== "open" && (
+                <button type="button" className="btn-primary !px-5 !py-2 !text-sm" disabled={statusPending} onClick={() => changeStatus("open")}>
+                  {circle.status === "closed" ? "Reopen circle" : "Open circle"}
+                </button>
+              )}
+              {circle.status === "open" && (
+                <button type="button" className="btn-secondary !px-5 !py-2 !text-sm" disabled={statusPending} onClick={() => changeStatus("closed")}>
+                  Close circle
+                </button>
+              )}
+              {circle.status !== "draft" && (
+                <button type="button" className="btn-secondary !px-5 !py-2 !text-sm" disabled={statusPending} onClick={() => changeStatus("draft")}>
+                  Back to draft
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
-      <Tabs value={tab} onValueChange={setTab} className="w-full">
-        <TabsList className="w-full">
-          <TabsTrigger value="settings">Settings</TabsTrigger>
-          <TabsTrigger value="terms">Terms</TabsTrigger>
-          <TabsTrigger value="checklist">Legal checklist</TabsTrigger>
-          <TabsTrigger value="requests">Seat requests</TabsTrigger>
-        </TabsList>
+      {/* Settings + private terms */}
+      <form onSubmit={onSave} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="space-y-6 rounded-3xl border border-line bg-white p-6 md:p-8">
+          <div>
+            <h3 className="text-lg font-semibold tracking-tight text-ink">Circle settings</h3>
+            <p className="mt-1 text-sm text-ink-soft">Shown publicly once the circle is open.</p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <label className="block text-sm font-medium text-ink">
+              Seats (max 10)
+              <input type="number" min={1} max={10} className="field mt-2" value={form.seatsTotal}
+                onChange={(e) => setForm({ ...form, seatsTotal: num(e.target.value) })} />
+            </label>
+            <label className="block text-sm font-medium text-ink">
+              Minimum to close
+              <input type="number" min={1} max={form.seatsTotal} className="field mt-2" value={form.minSeats}
+                onChange={(e) => setForm({ ...form, minSeats: num(e.target.value) })} />
+            </label>
+            <label className="block text-sm font-medium text-ink">
+              Reserved for believers (%)
+              <input type="number" min={2} max={10} step={0.5} className="field mt-2" value={form.poolPercent}
+                onChange={(e) => setForm({ ...form, poolPercent: num(e.target.value) })} />
+            </label>
+          </div>
+          <label className="block text-sm font-medium text-ink">
+            Believer perks <span className="font-normal text-brand-muted-text">(one per line, up to 8)</span>
+            <textarea rows={3} className="field mt-2" value={form.perks}
+              placeholder={"First Believer badge\nQuarterly founder letter\nLifetime access to the product"}
+              onChange={(e) => setForm({ ...form, perks: e.target.value })} />
+          </label>
+          <label className="block text-sm font-medium text-ink">
+            Why you&rsquo;re forming this circle
+            <textarea rows={3} maxLength={1000} className="field mt-2" value={form.founderNote}
+              placeholder="A short, honest note to the people who believe first."
+              onChange={(e) => setForm({ ...form, founderNote: e.target.value })} />
+          </label>
 
-        <TabsContent value="settings" className="w-full space-y-6">
-          <form onSubmit={onSaveSettings} className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Circle settings</CardTitle>
-                <CardDescription>
-                  How many seats, what share of equity is in the pool, and perks for believers.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid md:grid-cols-3 gap-6">
-                  <div className="flex flex-col gap-2">
-                    <Label>Total seats</Label>
-                    <Input
-                      value={settings.seatsTotal}
-                      onChange={(e) => setSettings({ ...settings, seatsTotal: e.target.value })}
-                    />
-                    <p className="text-[10px] text-brand-muted-text">1 to 10 seats (Circle of 10).</p>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label>Pool percent</Label>
-                    <Input
-                      value={settings.poolPercent}
-                      onChange={(e) => setSettings({ ...settings, poolPercent: e.target.value })}
-                    />
-                    <p className="text-[10px] text-brand-muted-text">Percent of equity offered to the pool.</p>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label>Minimum seats</Label>
-                    <Input
-                      value={settings.minSeats}
-                      onChange={(e) => setSettings({ ...settings, minSeats: e.target.value })}
-                    />
-                    <p className="text-[10px] text-brand-muted-text">Minimum seats to be filled at close.</p>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label>Perks (comma separated)</Label>
-                  <Input
-                    value={settings.perks}
-                    onChange={(e) => setSettings({ ...settings, perks: e.target.value })}
-                  />
-                  <p className="text-[10px] text-brand-muted-text">
-                    e.g. quarterly updates, founder office hours
-                  </p>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label>Founder note</Label>
-                  <Textarea
-                    value={settings.founderNote}
-                    onChange={(e) => setSettings({ ...settings, founderNote: e.target.value })}
-                    rows={3}
-                  />
-                  <p className="text-[10px] text-brand-muted-text">Shown publicly to believers.</p>
-                </div>
-              </CardContent>
-              <CardFooter className="flex justify-end">
-                <Button type="submit" disabled={settingsPending}>
-                  {settingsPending ? "Saving…" : "Save settings"}
-                </Button>
-              </CardFooter>
-            </Card>
-          </form>
+          <div className="border-t border-line pt-6">
+            <h3 className="text-lg font-semibold tracking-tight text-ink">Private seat terms</h3>
+            <p className="mt-1 text-sm text-ink-soft">Never shown publicly — only to believers you invite.</p>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <label className="block text-sm font-medium text-ink">
+                Seat amount (₹)
+                <input type="number" min={10000} max={500000} step={1000} className="field mt-2" value={form.seatAmountInr}
+                  onChange={(e) => setForm({ ...form, seatAmountInr: num(e.target.value) })} />
+              </label>
+              <label className="block text-sm font-medium text-ink">
+                Instrument
+                <select className="field mt-2" value={form.instrument}
+                  onChange={(e) => setForm({ ...form, instrument: e.target.value as "ccps" | "equity" })}>
+                  <option value="ccps">CCPS (converts later)</option>
+                  <option value="equity">Equity shares</option>
+                </select>
+              </label>
+              {form.instrument === "ccps" && (
+                <label className="block text-sm font-medium text-ink">
+                  Discount (%)
+                  <input type="number" min={0} max={50} className="field mt-2" value={form.discountPercent}
+                    onChange={(e) => setForm({ ...form, discountPercent: num(e.target.value) })} />
+                </label>
+              )}
+            </div>
+          </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Estimated raise</CardTitle>
-              <CardDescription>Founder-declared figures only; Qofound does not collect or hold money.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-ink-soft">Total raise (seats × amount)</span>
-                <span className="font-mono text-ink">{formatInr(totalRaise)}</span>
+          <button type="submit" disabled={saving} className="btn-primary">
+            {saving ? "Saving…" : circle ? "Save changes" : "Create circle (draft)"}
+          </button>
+        </div>
+
+        {/* Live summary */}
+        <aside className="h-fit space-y-4 rounded-3xl bg-brand-forest p-6 text-paper lg:sticky lg:top-32">
+          <p className="eyebrow text-brand-gold">Summary</p>
+          <dl className="space-y-3 text-sm">
+            {[
+              ["Total raise", formatInr(raise)],
+              ["Minimum to close", formatInr(minRaise(form.minSeats, form.seatAmountInr))],
+              ["Each seat converts to", `at least ${percentPerSeat(form.poolPercent, form.seatsTotal).toFixed(2).replace(/\.?0+$/, "")}%`],
+              ["Valuation cap", formatInr(valuationCap(raise, form.poolPercent))],
+            ].map(([k, v]) => (
+              <div key={k} className="flex items-baseline justify-between gap-3 border-b border-paper/15 pb-3">
+                <dt className="text-paper/70">{k}</dt>
+                <dd className="font-medium">{v}</dd>
               </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-ink-soft">Valuation cap</span>
-                <span className="font-mono text-ink">{formatInr(valuationCap)}</span>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+            ))}
+          </dl>
+          {warnings.map((w) => (
+            <p key={w} className="rounded-xl bg-brand-gold/20 p-3 text-xs leading-relaxed text-paper">{w}</p>
+          ))}
+          <p className="text-xs leading-relaxed text-paper/60">
+            Founder-declared figures. Qofound does not collect or hold money.
+          </p>
+        </aside>
+      </form>
 
-        <TabsContent value="terms" className="w-full space-y-6">
-          <form onSubmit={onSaveTerms} className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Seat terms</CardTitle>
-                <CardDescription>
-                  Price per seat, instrument and discount. Kept private until a believer is invited.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid md:grid-cols-3 gap-6">
-                  <div className="flex flex-col gap-2">
-                    <Label>Seat amount (INR)</Label>
-                    <Input
-                      value={termsForm.seatAmountInr}
-                      onChange={(e) => setTermsForm({ ...termsForm, seatAmountInr: e.target.value })}
-                    />
-                    <p className="text-[10px] text-brand-muted-text">₹10,000 to ₹5,00,000 per seat.</p>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label>Instrument</Label>
-                    <Select
-                      value={termsForm.instrument as string}
-                      onValueChange={(v) => setTermsForm({ ...termsForm, instrument: v as string })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="ccps">CCPS (Compulsory Convertible Preference Shares)</SelectItem>
-                        <SelectItem value="equity">Equity shares</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label>Discount percent</Label>
-                    <Input
-                      value={termsForm.discountPercent}
-                      onChange={(e) => setTermsForm({ ...termsForm, discountPercent: e.target.value })}
-                    />
-                    <p className="text-[10px] text-brand-muted-text">Discount on the next priced round.</p>
-                  </div>
-                </div>
-              </CardContent>
-              <CardFooter className="flex justify-end">
-                <Button type="submit">Save terms</Button>
-              </CardFooter>
-            </Card>
-          </form>
-        </TabsContent>
+      {circle && (
+        <>
+          {/* Requests */}
+          <section>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-lg font-semibold tracking-tight text-ink">Seat requests</h3>
+              <p className="text-sm text-ink-soft">
+                {confirmedCount} of {circle.seats_total} seats confirmed
+              </p>
+            </div>
+            <div className="mt-4">
+              <SeatRequestsPanel
+                requests={requests}
+                checklistReady={checklistReady}
+                seatsLeft={circle.seats_total - confirmedCount}
+                onChange={() => void reload(false)}
+              />
+            </div>
+          </section>
 
-        <TabsContent value="checklist" className="w-full space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Legal checklist</CardTitle>
-              <CardDescription>
-                Allotment can only be confirmed once the allotment and certificates steps are ticked.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {CHECKLIST_STEPS.map((step) => (
-                <div key={step.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-line bg-white">
-                  <div>
-                    <div className="text-sm font-medium text-ink">{step.label}</div>
-                    <div className="text-[10px] text-brand-muted-text">{step.help}</div>
-                  </div>
-                  <Checkbox
-                    checked={isStepDone(step.id)}
-                    onCheckedChange={(done) => onToggleChecklist(step.id, done)}
-                    disabled={checklistPending.has(step.id)}
-                  />
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-          <Card className="border border-dashed border-line bg-paper p-4">
-            <CardContent>
-              <ShieldAlert className="h-4 w-4 shrink-0 text-brand-muted-text" />
-              <span className="ml-2 text-[11px] text-brand-muted-text">
-                Ticking these attests that the required legal steps have been completed off-platform.
-                Qofound does not verify, hold, or mediate any allotment.
-              </span>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="requests" className="w-full space-y-6">
-          <InvitationPanel requests={requests} />
-        </TabsContent>
-      </Tabs>
+          {/* Legal checklist */}
+          <section className="rounded-3xl border border-line bg-white p-6 md:p-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-lg font-semibold tracking-tight text-ink">Legal checklist</h3>
+              <p className="text-sm text-ink-soft">{doneSteps} of {CHECKLIST_STEPS.length} done</p>
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              Confirm each step with your company secretary — this is guidance, not legal advice.
+              Circle 001 is for resident Indians only (NRI/foreign money triggers FEMA filings).
+              Seats can be confirmed only after &ldquo;Shares/CCPS allotted&rdquo; and &ldquo;Certificates / demat
+              issued&rdquo; are ticked.
+            </p>
+            <ol className="mt-6 space-y-3">
+              {CHECKLIST_STEPS.map((step, i) => {
+                const done = Boolean(checklist[step.id]);
+                return (
+                  <li key={step.id}>
+                    <label className={`flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition ${done ? "border-brand-forest/30 bg-brand-pale-green/50" : "border-line bg-paper"}`}>
+                      <input
+                        type="checkbox"
+                        checked={done}
+                        disabled={stepPending === step.id}
+                        onChange={(e) => toggleStep(step.id, e.target.checked)}
+                        className="mt-1 h-4 w-4 shrink-0 accent-brand-forest"
+                      />
+                      <span>
+                        <span className="flex items-center gap-2 text-sm font-medium text-ink">
+                          <span className="font-mono text-brand-gold">{String(i + 1).padStart(2, "0")}</span>
+                          {step.label}
+                        </span>
+                        <span className="mt-1 block text-xs leading-relaxed text-ink-soft">{step.help}</span>
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        </>
+      )}
     </div>
   );
 }

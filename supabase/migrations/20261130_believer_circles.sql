@@ -60,7 +60,7 @@ end;
 $$ language plpgsql set search_path = public;
 
 create trigger believer_circles_open_gate
-before update on public.believer_circles
+before insert or update on public.believer_circles
 for each row
 execute procedure public.require_published_to_open();
 
@@ -83,33 +83,7 @@ create table public.circle_terms (
 
 alter table public.circle_terms enable row level security;
 
--- Private: founder, or a believer who has been invited/confirmed on this circle.
-create policy "Circle terms are private"
-  on public.circle_terms for select
-  using (
-    exists (
-      select 1 from public.believer_circles bc
-      join public.companies c on c.id = bc.company_id
-      where bc.id = circle_id and c.founder_id = auth.uid()
-    )
-    or exists (
-      select 1 from public.seat_requests sr
-      join public.believer_circles bc on bc.id = sr.circle_id
-      where bc.id = circle_id
-        and sr.believer_id = auth.uid()
-        and sr.status in ('invited','confirmed')
-    )
-  );
-
-create policy "Founders manage circle terms"
-  on public.circle_terms for all
-  using (
-    exists (
-      select 1 from public.believer_circles bc
-      join public.companies c on c.id = bc.company_id
-      where bc.id = circle_id and c.founder_id = auth.uid()
-    )
-  );
+-- (circle_terms policies are created after seat_requests below — they reference it.)
 
 create trigger set_circle_terms_updated_at
 before update on public.circle_terms
@@ -137,6 +111,35 @@ create table public.seat_requests (
 );
 
 alter table public.seat_requests enable row level security;
+
+-- circle_terms policies (need seat_requests to exist).
+-- Private: founder, or a believer who has been invited/confirmed on this circle.
+create policy "Circle terms are private"
+  on public.circle_terms for select
+  using (
+    exists (
+      select 1 from public.believer_circles bc
+      join public.companies c on c.id = bc.company_id
+      where bc.id = circle_id and c.founder_id = auth.uid()
+    )
+    or exists (
+      select 1 from public.seat_requests sr
+      join public.believer_circles bc on bc.id = sr.circle_id
+      where bc.id = circle_id
+        and sr.believer_id = auth.uid()
+        and sr.status in ('invited','confirmed')
+    )
+  );
+
+create policy "Founders manage circle terms"
+  on public.circle_terms for all
+  using (
+    exists (
+      select 1 from public.believer_circles bc
+      join public.companies c on c.id = bc.company_id
+      where bc.id = circle_id and c.founder_id = auth.uid()
+    )
+  );
 
 -- Visible to the believer and the circle's founder.
 create policy "Seat requests are visible to believer and founder"
@@ -227,6 +230,16 @@ begin
        or new.show_publicly is distinct from old.show_publicly
        or new.acknowledged_at is distinct from old.acknowledged_at then
       raise exception 'Founders may not change message, believer, show_publicly or acknowledged_at';
+    end if;
+
+    -- Seat fields are set only by the confirm transition below.
+    if not (new.status = 'confirmed' and old.status is distinct from 'confirmed') then
+      if new.circle_id is distinct from old.circle_id
+         or new.seat_number is distinct from old.seat_number
+         or new.confirmed_at is distinct from old.confirmed_at
+         or new.allotment_attested_at is distinct from old.allotment_attested_at then
+        raise exception 'Seat number, confirmation and attestation are set only when confirming';
+      end if;
     end if;
 
     if new.status is distinct from old.status then

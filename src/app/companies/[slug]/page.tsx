@@ -154,6 +154,14 @@ export default async function CompanyPassportPage({ params }: Params) {
               </div>
             )}
 
+            <CircleCard
+              companyId={company.id}
+              companySlug={company.slug}
+              companyName={company.name}
+              viewerId={user?.id ?? null}
+              isFounder={Boolean(user && company.founder_id === user.id)}
+            />
+
             <Block title="Progress & milestones">
               {milestones.length === 0 ? (
                 <Empty>No milestones yet.</Empty>
@@ -234,11 +242,6 @@ export default async function CompanyPassportPage({ params }: Params) {
                 </div>
               )}
             </div>
-
-            <CircleCard
-              companyId={company.id}
-              hideRequest={Boolean(user && company.founder_id === user.id)}
-            />
 
             <div className="rounded-2xl border border-line bg-white p-6">
               <p className="eyebrow text-brand-secondary">Evidence</p>

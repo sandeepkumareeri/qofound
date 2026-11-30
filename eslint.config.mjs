@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Cloudflare / OpenNext build output and local tool folders.
+    ".open-next/**",
+    ".wrangler/**",
+    ".claude/**",
   ]),
   {
     rules: {

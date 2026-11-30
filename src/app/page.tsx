@@ -370,29 +370,56 @@ function AudienceCard({
 }
 
 function CircleOf10() {
+  const steps = [
+    {
+      n: "01",
+      title: "A founder opens a circle",
+      body: "Up to 10 Believer Seats, with a small share of the company reserved for the people who believe first.",
+    },
+    {
+      n: "02",
+      title: "Believers request a seat",
+      body: "You tell the founder why you believe and how you can help. The founder personally chooses their circle.",
+    },
+    {
+      n: "03",
+      title: "Everything legal happens privately",
+      body: "Invited believers and the founder complete the paperwork directly, under the law. Money never moves through Qofound.",
+    },
+  ];
   return (
-    <section className="border-b border-line bg-paper-2">
-      <div className="mx-auto max-w-4xl px-5 py-24 text-center md:px-8 md:py-32">
-        <p className="eyebrow text-brand-secondary">Circle of First Believers</p>
-        <h2 className="display mt-4 text-4xl text-ink md:text-6xl">
-          The Circle of 10.
-        </h2>
-        <p className="mt-5 max-w-2xl mx-auto text-lg leading-relaxed text-ink-soft">
-          Founders can open a Circle of First Believers — up to ten Believer Seats offered on
-          founder-defined terms. Any allotment happens off-platform through legally permitted
-          structures. Qofound does not collect money, issue securities or broker deals.
-        </p>
-        <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:justify-center">
+    <section id="circle-of-10" className="scroll-mt-28 border-b border-line bg-paper-2">
+      <div className="mx-auto max-w-7xl px-5 py-24 md:px-8 md:py-32">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="eyebrow text-brand-secondary">Circle of First Believers</p>
+          <h2 className="display mt-4 text-4xl text-ink md:text-6xl">
+            Every great company deserves <em className="text-brand-forest">10 first believers.</em>
+          </h2>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">
+            The first few lakhs are the hardest money a founder will ever raise. The Circle of 10
+            lets the people who believe first stand beside a company from day one.
+          </p>
+        </div>
+        <ol className="mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
+          {steps.map((s) => (
+            <li key={s.n} className="bg-paper p-8">
+              <span className="font-mono text-sm text-brand-gold">{s.n}</span>
+              <h3 className="mt-6 text-lg font-semibold tracking-tight text-ink">{s.title}</h3>
+              <p className="mt-2 leading-relaxed text-ink-soft">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-12 flex flex-col justify-center gap-3 sm:flex-row">
           <Link href="/auth/signup?role=founder" className="btn-primary">
-            Open a circle as a founder <ArrowRight className="h-4 w-4" />
+            Start your circle as a founder <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link href="/auth/signup?role=believer" className="btn-secondary">
-            Join as a believer
+          <Link href="/companies" className="btn-secondary">
+            Find a circle to believe in
           </Link>
         </div>
-        <p className="mt-8 text-xs text-brand-muted-text">
-          Founder-declared and non-binding. Not an offer, reservation or promise of equity. Believer
-          Seat terminology only — Qofound never handles money.
+        <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-brand-muted-text">
+          Circles are founder-declared and non-binding. Nothing on Qofound is an offer of securities,
+          and Qofound does not collect or hold money.
         </p>
       </div>
     </section>

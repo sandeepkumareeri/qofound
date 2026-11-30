@@ -3,8 +3,6 @@ import { ArrowRight, Plus } from "lucide-react";
 import { createServerClient } from "@/lib/supabase/server";
 import { CompanyCard } from "@/components/companies/company-card";
 import { listMySeatRequests } from "@/lib/actions/circles";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 
 export const metadata = { title: "Dashboard" };
 
@@ -99,59 +97,47 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      {myRequests?.length && (
+      {myRequests && myRequests.length > 0 && (
         <section className="mt-14">
           <h2 className="text-lg font-semibold tracking-tight text-ink">My Believer Seats</h2>
-          <p className="mt-2 text-sm text-ink-soft">
-            Your seat requests across circles you believe in.
-          </p>
-          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <p className="mt-1 text-sm text-ink-soft">Circles you&rsquo;ve asked to join.</p>
+          <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {myRequests.map((r) => {
               /* eslint-disable @typescript-eslint/no-explicit-any */
-              const circle: any = r.believer_circles;
-              const company: any = circle?.companies;
-              /* eslint-enable */
+              const company: any = (r as any).believer_circles?.companies;
+              /* eslint-enable @typescript-eslint/no-explicit-any */
+              const label =
+                r.status === "confirmed"
+                  ? `Confirmed${r.seat_number ? ` · Seat #${r.seat_number}` : ""}`
+                  : r.status === "invited"
+                  ? "Invited — view your terms"
+                  : r.status === "requested"
+                  ? "Request sent"
+                  : r.status === "declined"
+                  ? "Not selected"
+                  : "Withdrawn";
               return (
-                <Card key={r.id} className="border-border p-4">
-                  <CardHeader className="py-2">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-sm font-medium text-ink">
-                        {company?.name ?? "Believer Circle"}
-                      </CardTitle>
-                      <Badge variant="secondary">{r.status}</Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="pb-2">
-                    {r.seat_number && (
-                      <p className="text-xs font-medium text-brand-forest">
-                        Seat #{r.seat_number}
-                      </p>
-                    )}
-                    {r.message && (
-                      <p className="mt-1 text-sm leading-relaxed text-ink-soft line-clamp-2">
-                        {r.message}
-                      </p>
-                    )}
-                    {company?.slug && (
-                      <p className="mt-2 text-[10px] text-brand-muted-text">
-                        {company.name} · {new Date(r.created_at).toLocaleDateString()}
-                      </p>
-                    )}
-                  </CardContent>
-                  <CardFooter className="flex justify-end pt-2">
-                    {company?.slug && (
-                      <Link
-                        href={`/companies/${company.slug}`}
-                        className="text-xs text-brand-forest underline-offset-4 hover:underline"
-                      >
-                        View passport <ArrowRight className="h-3 w-3" />
-                      </Link>
-                    )}
-                  </CardFooter>
-                </Card>
+                <li key={r.id}>
+                  <Link
+                    href={company?.slug ? `/companies/${company.slug}` : "/companies"}
+                    className="group flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition hover:border-line-strong"
+                  >
+                    <span className="font-medium text-ink">{company?.name ?? "Believer Circle"}</span>
+                    <span
+                      className={`mt-2 text-sm ${
+                        r.status === "invited" || r.status === "confirmed" ? "text-brand-forest" : "text-ink-soft"
+                      }`}
+                    >
+                      {label}
+                    </span>
+                    <span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs text-brand-muted-text group-hover:text-brand-forest">
+                      Open passport <ArrowRight className="h-3 w-3" />
+                    </span>
+                  </Link>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </section>
       )}
     </div>

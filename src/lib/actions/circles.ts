@@ -128,9 +128,10 @@ export async function upsertCircle(
   const data = parsedSettings.data;
   const t = parsedTerms.data;
 
+  // Note: status is NOT part of the payload — saving settings must never
+  // reset an open circle to draft. New circles start as draft (column default).
   const circlePayload: Database["public"]["Tables"]["believer_circles"]["Insert"] = {
     company_id: companyId,
-    status: "draft",
     seats_total: data.seatsTotal,
     pool_percent: data.poolPercent,
     min_seats: data.minSeats,
@@ -153,8 +154,15 @@ export async function upsertCircle(
     .maybeSingle();
 
   if (existing) {
-    await supabase.from("believer_circles").update(circlePayload).eq("id", existing.id);
-    await supabase.from("circle_terms").update(termsPayload).eq("circle_id", existing.id);
+    const { error: circleError } = await supabase
+      .from("believer_circles")
+      .update(circlePayload)
+      .eq("id", existing.id);
+    if (circleError) return { error: circleError };
+    const { error: termsError } = await supabase
+      .from("circle_terms")
+      .upsert({ ...termsPayload, circle_id: existing.id });
+    if (termsError) return { error: termsError };
     await audit(supabase, user.id, "circle.update", "believer_circle", existing.id, {
       company_id: companyId,
     });
@@ -165,7 +173,10 @@ export async function upsertCircle(
       .select()
       .single<CircleRow>();
     if (insertError) return { error: insertError };
-    await supabase.from("circle_terms").insert({ ...termsPayload, circle_id: circle.id });
+    const { error: termsError } = await supabase
+      .from("circle_terms")
+      .insert({ ...termsPayload, circle_id: circle.id });
+    if (termsError) return { error: termsError };
     await audit(supabase, user.id, "circle.create", "believer_circle", circle.id, {
       company_id: companyId,
     });
