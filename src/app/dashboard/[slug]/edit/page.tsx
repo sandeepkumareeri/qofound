@@ -47,6 +47,7 @@ import {
   removeCompanyMember,
   updateCompanyMemberRole,
 } from "@/lib/actions/members";
+import { CircleManager } from "@/components/circles/circle-manager";
 
 function cn(...classes: (string | undefined | null | false)[]) {
   return classes.filter(Boolean).join(" ");
@@ -106,6 +107,7 @@ export default function EditCompanyPage({
           <TabsTrigger value="evidence">Evidence</TabsTrigger>
           <TabsTrigger value="team">Team</TabsTrigger>
           <TabsTrigger value="updates">Company updates</TabsTrigger>
+          <TabsTrigger value="circle">Believer Circle</TabsTrigger>
         </TabsList>
 
         <TabsContent value="details" className="w-full">
@@ -122,6 +124,9 @@ export default function EditCompanyPage({
         </TabsContent>
         <TabsContent value="team" className="w-full">
           <TeamSection companyId={company.id} company={company} />
+        </TabsContent>
+        <TabsContent value="circle" className="w-full">
+          <CircleManager companyId={company.id} />
         </TabsContent>
       </Tabs>
     </div>

@@ -342,6 +342,117 @@ export type Database = {
         };
         Relationships: [];
       };
+      believer_circles: {
+        Row: {
+          id: string;
+          company_id: string;
+          status: "draft" | "open" | "closed";
+          seats_total: number;
+          pool_percent: number;
+          min_seats: number;
+          perks: string[];
+          founder_note: string | null;
+          checklist: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          company_id: string;
+          status?: "draft" | "open" | "closed";
+          seats_total?: number;
+          pool_percent?: number;
+          min_seats?: number;
+          perks?: string[];
+          founder_note?: string | null;
+          checklist?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          company_id?: string;
+          status?: "draft" | "open" | "closed";
+          seats_total?: number;
+          pool_percent?: number;
+          min_seats?: number;
+          perks?: string[];
+          founder_note?: string | null;
+          checklist?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      circle_terms: {
+        Row: {
+          circle_id: string;
+          seat_amount_inr: number;
+          instrument: "ccps" | "equity";
+          discount_percent: number;
+          updated_at: string;
+        };
+        Insert: {
+          circle_id: string;
+          seat_amount_inr?: number;
+          instrument?: "ccps" | "equity";
+          discount_percent?: number;
+          updated_at?: string;
+        };
+        Update: {
+          circle_id?: string;
+          seat_amount_inr?: number;
+          instrument?: "ccps" | "equity";
+          discount_percent?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      seat_requests: {
+        Row: {
+          id: string;
+          circle_id: string;
+          believer_id: string;
+          message: string | null;
+          acknowledged_at: string;
+          status: "requested" | "invited" | "declined" | "confirmed" | "withdrawn";
+          show_publicly: boolean;
+          seat_number: number | null;
+          allotment_attested_at: string | null;
+          confirmed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          circle_id: string;
+          believer_id: string;
+          message?: string | null;
+          acknowledged_at?: string;
+          status?: "requested" | "invited" | "declined" | "confirmed" | "withdrawn";
+          show_publicly?: boolean;
+          seat_number?: number | null;
+          allotment_attested_at?: string | null;
+          confirmed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          circle_id?: string;
+          believer_id?: string;
+          message?: string | null;
+          acknowledged_at?: string;
+          status?: "requested" | "invited" | "declined" | "confirmed" | "withdrawn";
+          show_publicly?: boolean;
+          seat_number?: number | null;
+          allotment_attested_at?: string | null;
+          confirmed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;

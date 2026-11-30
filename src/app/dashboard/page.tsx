@@ -2,6 +2,9 @@ import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { createServerClient } from "@/lib/supabase/server";
 import { CompanyCard } from "@/components/companies/company-card";
+import { listMySeatRequests } from "@/lib/actions/circles";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata = { title: "Dashboard" };
 
@@ -29,6 +32,8 @@ export default async function DashboardPage() {
   const published = companies.filter((c) => c.published).length;
   const firstName = profile?.full_name?.split(" ")[0];
   const isFounder = profile?.role !== "believer";
+
+  const { requests: myRequests } = await listMySeatRequests();
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -93,6 +98,62 @@ export default async function DashboardPage() {
           </div>
         )}
       </section>
+
+      {myRequests?.length && (
+        <section className="mt-14">
+          <h2 className="text-lg font-semibold tracking-tight text-ink">My Believer Seats</h2>
+          <p className="mt-2 text-sm text-ink-soft">
+            Your seat requests across circles you believe in.
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {myRequests.map((r) => {
+              /* eslint-disable @typescript-eslint/no-explicit-any */
+              const circle: any = r.believer_circles;
+              const company: any = circle?.companies;
+              /* eslint-enable */
+              return (
+                <Card key={r.id} className="border-border p-4">
+                  <CardHeader className="py-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-sm font-medium text-ink">
+                        {company?.name ?? "Believer Circle"}
+                      </CardTitle>
+                      <Badge variant="secondary">{r.status}</Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="pb-2">
+                    {r.seat_number && (
+                      <p className="text-xs font-medium text-brand-forest">
+                        Seat #{r.seat_number}
+                      </p>
+                    )}
+                    {r.message && (
+                      <p className="mt-1 text-sm leading-relaxed text-ink-soft line-clamp-2">
+                        {r.message}
+                      </p>
+                    )}
+                    {company?.slug && (
+                      <p className="mt-2 text-[10px] text-brand-muted-text">
+                        {company.name} · {new Date(r.created_at).toLocaleDateString()}
+                      </p>
+                    )}
+                  </CardContent>
+                  <CardFooter className="flex justify-end pt-2">
+                    {company?.slug && (
+                      <Link
+                        href={`/companies/${company.slug}`}
+                        className="text-xs text-brand-forest underline-offset-4 hover:underline"
+                      >
+                        View passport <ArrowRight className="h-3 w-3" />
+                      </Link>
+                    )}
+                  </CardFooter>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

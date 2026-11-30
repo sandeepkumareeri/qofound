@@ -105,3 +105,95 @@ export const COUNTRIES = [
   "Indonesia",
   "Other",
 ] as const;
+
+// ------------------------------------------------------------------
+// Circle of First Believers validations
+// ------------------------------------------------------------------
+
+export const circleSettingsSchema = z
+  .object({
+    seatsTotal: z.coerce.number().int().min(1).max(10).default(10),
+    poolPercent: z.coerce.number().min(2).max(10).default(5),
+    minSeats: z.coerce.number().int().min(1).default(6),
+    perks: z.array(z.string().max(120)).max(8).default([]),
+    founderNote: z.string().max(1000).optional().or(z.literal("")).default(""),
+  })
+  .refine((data) => data.minSeats <= data.seatsTotal, {
+    message: "Minimum seats cannot exceed total seats",
+    path: ["minSeats"],
+  });
+
+export const circleTermsSchema = z.object({
+  seatAmountInr: z.coerce.number().int().min(10000).max(500000).default(50000),
+  instrument: z.enum(["ccps", "equity"]).default("ccps"),
+  discountPercent: z.coerce.number().int().min(0).max(50).default(20),
+});
+
+export const seatRequestSchema = z
+  .object({
+    message: z.string().max(1000).optional().or(z.literal("")).default(""),
+    ackNotOffer: z.boolean().default(false),
+    ackRisk: z.boolean().default(false),
+    ackDirect: z.boolean().default(false),
+  })
+  .refine(
+    (data) => data.ackNotOffer && data.ackRisk && data.ackDirect,
+    {
+      message: "You must acknowledge all three statements before requesting a seat.",
+      path: ["ackDirect"],
+    },
+  );
+
+export type CircleSettingsValues = z.infer<typeof circleSettingsSchema>;
+export type CircleTermsValues = z.infer<typeof circleTermsSchema>;
+export type SeatRequestValues = z.infer<typeof seatRequestSchema>;
+
+export const CHECKLIST_STEPS = [
+  {
+    id: "valuation",
+    label: "Valuation report",
+    help: "From a registered valuer (needed to issue new shares in an unlisted company).",
+  },
+  {
+    id: "approvals",
+    label: "Board + shareholder approvals",
+    help: "Board resolution and shareholders' special resolution for the private placement; MGT-14 filed within 30 days.",
+  },
+  {
+    id: "bank_account",
+    label: "Separate bank account",
+    help: "Opened only for share application money. The company can't use this money until allotment.",
+  },
+  {
+    id: "offer_letters",
+    label: "Private offer letters (PAS-4)",
+    help: "Sent only to invited believers, by name, with an application form. Never posted publicly.",
+  },
+  {
+    id: "payments",
+    label: "Payments received",
+    help: "From each believer's own bank account by NEFT/RTGS/IMPS/cheque. No cash, no third-party payments.",
+  },
+  {
+    id: "allotment",
+    label: "Shares/CCPS allotted",
+    help: "Board allots within 60 days of receiving money. If not, refund within 15 days.",
+  },
+  {
+    id: "pas3",
+    label: "Return of allotment (PAS-3)",
+    help: "Filed with the Registrar within 15 days of allotment.",
+  },
+  {
+    id: "certificates",
+    label: "Certificates / demat issued",
+    help: "Physical certificate within 2 months (small companies) or demat credit.",
+  },
+  {
+    id: "agreement",
+    label: "Believer Agreement signed",
+    help: "Conversion terms (cap + discount), information rights, pro-rata, tag-along. No control rights.",
+  },
+] as const;
+
+export type ChecklistStepId = (typeof CHECKLIST_STEPS)[number]["id"];

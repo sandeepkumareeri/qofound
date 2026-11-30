@@ -8,6 +8,7 @@ import { aiLabelText } from "@/lib/ai-helpers";
 import { SupabaseNotice } from "@/components/ui/supabase-notice";
 import { FollowButton } from "@/components/companies/follow-button";
 import { LogoMark } from "@/components/logo";
+import { CircleCard } from "@/components/circles/circle-card";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -233,6 +234,11 @@ export default async function CompanyPassportPage({ params }: Params) {
                 </div>
               )}
             </div>
+
+            <CircleCard
+              companyId={company.id}
+              hideRequest={Boolean(user && company.founder_id === user.id)}
+            />
 
             <div className="rounded-2xl border border-line bg-white p-6">
               <p className="eyebrow text-brand-secondary">Evidence</p>

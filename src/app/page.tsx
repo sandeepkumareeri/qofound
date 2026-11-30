@@ -47,6 +47,7 @@ export default async function Home() {
       <Marquee />
       <HowItWorks />
       <Audiences />
+      <CircleOf10 />
       <Directory featured={featured} />
       <Principles />
       <Manifesto />
@@ -365,6 +366,36 @@ function AudienceCard({
         </Link>
       </div>
     </div>
+  );
+}
+
+function CircleOf10() {
+  return (
+    <section className="border-b border-line bg-paper-2">
+      <div className="mx-auto max-w-4xl px-5 py-24 text-center md:px-8 md:py-32">
+        <p className="eyebrow text-brand-secondary">Circle of First Believers</p>
+        <h2 className="display mt-4 text-4xl text-ink md:text-6xl">
+          The Circle of 10.
+        </h2>
+        <p className="mt-5 max-w-2xl mx-auto text-lg leading-relaxed text-ink-soft">
+          Founders can open a Circle of First Believers — up to ten Believer Seats offered on
+          founder-defined terms. Any allotment happens off-platform through legally permitted
+          structures. Qofound does not collect money, issue securities or broker deals.
+        </p>
+        <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <Link href="/auth/signup?role=founder" className="btn-primary">
+            Open a circle as a founder <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link href="/auth/signup?role=believer" className="btn-secondary">
+            Join as a believer
+          </Link>
+        </div>
+        <p className="mt-8 text-xs text-brand-muted-text">
+          Founder-declared and non-binding. Not an offer, reservation or promise of equity. Believer
+          Seat terminology only — Qofound never handles money.
+        </p>
+      </div>
+    </section>
   );
 }
 
