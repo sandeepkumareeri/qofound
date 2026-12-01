@@ -9,11 +9,10 @@ import {
   GitBranch,
   Eye,
   Scale,
-  Sprout,
   Users,
 } from "lucide-react";
 import { listPublishedCompanies } from "@/lib/actions/companies";
-import { LogoMark } from "@/components/logo";
+import { BeliefCapitalBadge, LogoMark } from "@/components/logo";
 
 type FeaturedCompany = {
   id: string;
@@ -68,7 +67,7 @@ function Hero({ spotlight }: { spotlight: FeaturedCompany | null }) {
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-14 px-5 pt-16 pb-20 md:px-8 md:pt-24 md:pb-28 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div className="animate-fade-up">
           <p className="eyebrow inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-white/70 px-3 py-1.5 text-[10px] text-brand-secondary sm:text-xs">
-            <Sprout className="h-3.5 w-3.5 shrink-0" /> Belief Capital · Cohort 01
+            <BeliefCapitalBadge className="h-4 w-4 shrink-0" /> Belief Capital · Cohort 01
           </p>
           <h1 className="display mt-7 text-[3.4rem] text-ink sm:text-8xl lg:text-[7rem]">
             Believe First.
@@ -121,7 +120,7 @@ function PassportPreview({ company }: { company: FeaturedCompany | null }) {
       <div className="overflow-hidden rounded-2xl border border-line-strong bg-white shadow-[0_30px_80px_-30px_rgba(14,59,44,0.35)]">
         <div className="flex items-center justify-between bg-brand-forest px-6 py-4 text-paper">
           <div className="flex items-center gap-2.5">
-            <LogoMark className="h-6 w-6" />
+            <LogoMark tone="dark" className="h-7 w-7" />
             <span className="eyebrow text-paper/80">Company Passport</span>
           </div>
           <span className="eyebrow text-brand-gold">

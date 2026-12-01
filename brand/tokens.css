@@ -1,0 +1,16 @@
+:root {
+  --qf-forest: #0E3B2C;
+  --qf-forest-700: #1F5E45;
+  --qf-forest-100: #EAF1EC;
+  --qf-gold: #B8862F;
+  --qf-gold-light: #D6A852;
+  --qf-paper: #FAF8F3;
+  --qf-paper-2: #F3F0E7;
+  --qf-ink: #111410;
+  --qf-ink-soft: #3A403A;
+  --qf-muted: #5D675F;
+  --qf-line: #E4DFD3;
+  --qf-font-display: 'Instrument Serif', Georgia, serif;
+  --qf-font-text: 'Geist', system-ui, sans-serif;
+  --qf-font-label: 'Geist Mono', ui-monospace, monospace;
+}

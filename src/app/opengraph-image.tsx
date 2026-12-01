@@ -21,23 +21,12 @@ export default function OpengraphImage() {
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <div
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: 16,
-                background: "#FAF8F3",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#0E3B2C",
-                fontSize: 40,
-                fontWeight: 700,
-              }}
-            >
-              Q
-            </div>
-            <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: -1 }}>Qofound</div>
+            <svg width="72" height="72" viewBox="0 0 100 100">
+              <circle cx="45" cy="45" r="26" fill="none" stroke="#FAF8F3" strokeWidth="10.5" />
+              <path d="M63.4 63.4 L76 76" stroke="#FAF8F3" strokeWidth="10.5" strokeLinecap="round" />
+              <path d="M76 76 C77 66.5 83 61.5 91 60.5 C90 68.5 84.5 75 76 76 Z" fill="#D6A852" />
+            </svg>
+            <div style={{ fontSize: 44, fontWeight: 600, letterSpacing: -1.5 }}>Qofound</div>
           </div>
           <div
             style={{

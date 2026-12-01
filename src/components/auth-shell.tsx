@@ -1,5 +1,5 @@
 import { BadgeCheck } from "lucide-react";
-import { Logo } from "@/components/logo";
+import { BeliefCapitalBadge, Logo } from "@/components/logo";
 
 export function AuthShell({
   title,
@@ -16,7 +16,7 @@ export function AuthShell({
     <div className="grid min-h-[calc(100vh-6.5rem)] lg:grid-cols-2">
       <aside className="relative hidden overflow-hidden bg-brand-forest text-paper lg:flex lg:flex-col lg:justify-between lg:p-14">
         <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,#FAF8F3_1px,transparent_0)] [background-size:28px_28px]" />
-        <p className="eyebrow relative text-brand-gold">The Belief Capital program · Cohort 01</p>
+        <p className="eyebrow relative inline-flex items-center gap-2.5 text-brand-gold"><BeliefCapitalBadge tone="dark" className="h-6 w-6" /> The Belief Capital program · Cohort 01</p>
         <div className="relative">
           <p className="display text-5xl leading-[1.05] xl:text-6xl">
             Believe First. <em className="text-brand-gold">Own First.</em>
