@@ -16,7 +16,7 @@ export const companyFormSchema = z.object({
   city: z.string().optional().or(z.literal("")),
   stage: z.enum(["idea", "building", "beta", "launched", "growing"]).optional(),
   product_status: z
-    .enum(["prototype", "beta", "launched"])
+    .enum(["prototype", "mvp", "beta", "launched"])
     .optional(),
   website: z.string().url("Enter a valid URL").optional().or(z.literal("")),
   founded_year: z
@@ -74,6 +74,7 @@ export const STAGES = [
 
 export const PRODUCT_STATUSES = [
   { value: "prototype", label: "Prototype" },
+  { value: "mvp", label: "MVP" },
   { value: "beta", label: "Beta" },
   { value: "launched", label: "Launched" },
 ] as const;

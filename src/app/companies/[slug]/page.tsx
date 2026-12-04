@@ -9,6 +9,7 @@ import { SupabaseNotice } from "@/components/ui/supabase-notice";
 import { FollowButton } from "@/components/companies/follow-button";
 import { LogoMark } from "@/components/logo";
 import { CircleCard } from "@/components/circles/circle-card";
+import { PRODUCT_STATUSES } from "@/lib/validations";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -73,7 +74,10 @@ export default async function CompanyPassportPage({ params }: Params) {
     { k: "Country", v: company.country },
     { k: "City", v: company.city },
     { k: "Stage", v: company.stage },
-    { k: "Product", v: company.product_status },
+    {
+      k: "Product",
+      v: PRODUCT_STATUSES.find((p) => p.value === company.product_status)?.label ?? company.product_status,
+    },
     { k: "Founded", v: company.founded_year ? String(company.founded_year) : null },
   ].filter((f) => f.v);
 

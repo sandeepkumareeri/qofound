@@ -93,7 +93,7 @@ create table public.companies (
   country text,
   city text,
   stage text check (stage in ('idea','building','beta','launched','growing')),
-  product_status text check (product_status in ('prototype','beta','launched')),
+  product_status text check (product_status in ('prototype','mvp','beta','launched')),
   website text,
   logo_url text,
   founded_year integer,
