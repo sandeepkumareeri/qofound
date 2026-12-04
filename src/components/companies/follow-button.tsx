@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Check, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { followCompany } from "@/lib/actions/follows";
+import { believerSignupHref } from "@/lib/safe-next";
 
 export function FollowButton({
   companyId,
@@ -18,10 +19,11 @@ export function FollowButton({
   const [following, setFollowing] = useState(initialFollowing);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  const pathname = usePathname();
 
   const onClick = () => {
     if (!signedIn) {
-      router.push("/auth/signup?role=believer");
+      router.push(believerSignupHref(pathname));
       return;
     }
     startTransition(async () => {

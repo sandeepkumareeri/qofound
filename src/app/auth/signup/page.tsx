@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { AuthShell } from "@/components/auth-shell";
 import { cn } from "@/lib/utils";
+import { safeNext } from "@/lib/safe-next";
 
 type Role = "founder" | "believer";
 
@@ -33,19 +34,23 @@ export default function SignupPage() {
   const [role, setRole] = useState<Role>("founder");
   const [loading, setLoading] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  // Where to go after signup, e.g. back to the circle the visitor came from.
+  const [nextPath, setNextPath] = useState<string | null>(null);
   const router = useRouter();
 
   // Preselect the role from ?role=founder|believer (landing-page CTAs).
   useEffect(() => {
-    const r = new URLSearchParams(window.location.search).get("role");
+    const params = new URLSearchParams(window.location.search);
+    const r = params.get("role");
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (r === "founder" || r === "believer") setRole(r);
+    setNextPath(safeNext(params.get("next")));
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const next = role === "founder" ? "/dashboard/create" : "/companies";
+    const next = nextPath ?? (role === "founder" ? "/dashboard/create" : "/companies");
     const { data, error } = await createBrowserSupabaseClient().auth.signUp({
       email,
       password,
@@ -115,7 +120,10 @@ export default function SignupPage() {
       footer={
         <>
           Already have an account?{" "}
-          <Link href="/auth/login" className="font-medium text-brand-forest underline underline-offset-4">
+          <Link
+            href={nextPath ? `/auth/login?next=${encodeURIComponent(nextPath)}` : "/auth/login"}
+            className="font-medium text-brand-forest underline underline-offset-4"
+          >
             Sign in
           </Link>
         </>

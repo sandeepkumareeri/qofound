@@ -52,6 +52,17 @@ export default async function CompanyPassportPage({ params }: Params) {
     .filter((u: any) => u.published_at)
     .sort((a: any, b: any) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime());
   const roadmap: string[] = Array.isArray(c.roadmap) ? c.roadmap.map(String) : [];
+  // team is founder-entered JSON: [{ name, role?, bio?, link? }]. Keep only well-formed
+  // entries, and only http(s) links so a bad value can't become a javascript: URL.
+  type TeamMember = { name: string; role?: string; bio?: string; link?: string };
+  const team: TeamMember[] = (Array.isArray(c.team) ? c.team : [])
+    .filter((t: unknown): t is TeamMember => !!t && typeof (t as TeamMember).name === "string" && (t as TeamMember).name.trim() !== "")
+    .map((t: TeamMember) => ({
+      name: t.name,
+      role: typeof t.role === "string" ? t.role : undefined,
+      bio: typeof t.bio === "string" ? t.bio : undefined,
+      link: typeof t.link === "string" && /^https?:\/\//.test(t.link) ? t.link : undefined,
+    }));
   /* eslint-enable @typescript-eslint/no-explicit-any */
 
   const achieved = milestones.filter((m) => m.status === "achieved");
@@ -224,6 +235,35 @@ export default async function CompanyPassportPage({ params }: Params) {
 
           {/* Sidebar */}
           <aside className="space-y-6 lg:sticky lg:top-32 lg:self-start">
+            {team.length > 0 && (
+              <div className="rounded-2xl border border-line bg-white p-6">
+                <p className="eyebrow text-brand-secondary">{team.length === 1 ? "Founder" : "Team"}</p>
+                <ul className="mt-4 space-y-5">
+                  {team.map((t) => (
+                    <li key={t.name} className="flex gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-forest font-display text-lg text-paper">
+                        {t.name[0]}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-medium text-ink">{t.name}</p>
+                        {t.role && <p className="text-sm text-ink-soft">{t.role}</p>}
+                        {t.bio && <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t.bio}</p>}
+                        {t.link && (
+                          <a
+                            href={t.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand-forest underline-offset-4 hover:underline"
+                          >
+                            Profile <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="rounded-2xl border border-line bg-white p-6">
               <p className="eyebrow text-brand-secondary">Funding declaration</p>
               <p className="mt-3 text-sm leading-relaxed text-ink">

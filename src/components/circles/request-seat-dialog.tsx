@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { toast } from "sonner";
 import { requestSeat } from "@/lib/actions/circles";
+import { believerSignupHref } from "@/lib/safe-next";
 
 const ACKS = [
   {
@@ -42,10 +43,11 @@ export function RequestSeatDialog({
   });
   const [submitting, setSubmitting] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
 
   if (!signedIn) {
     return (
-      <Link href="/auth/signup?role=believer" className="btn-primary w-full">
+      <Link href={believerSignupHref(pathname)} className="btn-primary w-full">
         I believe — request a seat
       </Link>
     );
